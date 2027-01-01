@@ -4064,6 +4064,555 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     }
   }
 </style>
+
+<style id="lh-mobile-v2-style">
+  /* Hide legacy bulky hero & tab chrome while keeping DOM alive for Settings/Menu drawers */
+  body.lh-v2-ready .dm-hero-top-wrap,
+  body.lh-v2-ready .dm-header,
+  body.lh-v2-ready #dm-di-pill {
+    display: none !important;
+  }
+  body.lh-v2-ready #lh-tab-catalog .lh-ctrl-bar,
+  body.lh-v2-ready #lh-tab-catalog > .lh-card > p.lh-muted {
+    display: none !important;
+  }
+  body.lh-v2-ready .dm-main {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 60px) !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* Slim 52px sticky 4-button top bar */
+  #lh-mbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: rgba(5, 8, 20, 0.90);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .lh-mbar-row {
+    max-width: 1160px;
+    margin: 0 auto;
+    height: 52px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .lh-mbar-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, color 0.16s ease;
+  }
+  .lh-mbar-btn.lh-icon-only {
+    width: 44px;
+    padding: 0;
+    flex: 0 0 44px;
+  }
+  .lh-mbar-btn.lh-label-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 180px;
+  }
+  .lh-mbar-btn svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lh-mbar-btn:hover,
+  .lh-mbar-btn.is-active {
+    border-color: rgba(34, 211, 238, 0.65);
+    background: rgba(8, 145, 178, 0.24);
+    color: #67e8f9;
+  }
+  .lh-mbar-btn:active {
+    transform: scale(0.95);
+  }
+  .lh-fbadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #22d3ee;
+    color: #04101f;
+    font-size: 0.68rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .lh-fbadge[hidden] { display: none !important; }
+
+  /* Slide-down 16px search bar */
+  #lh-msearch-tray {
+    display: none;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(8, 13, 28, 0.96);
+    padding: 8px 10px 10px;
+  }
+  #lh-msearch-tray.is-open {
+    display: block;
+  }
+  .lh-msearch-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lh-msearch-field {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  #lh-msearch-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 40px 0 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(34, 211, 238, 0.42);
+    background: rgba(15, 23, 42, 0.95);
+    color: #f8fafc;
+    font-size: 16px;
+    line-height: 1.25;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  #lh-msearch-input::placeholder { color: #94a3b8; }
+  #lh-msearch-input:focus {
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.22);
+  }
+  #lh-msearch-clear {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #lh-msearch-clear[hidden] { display: none !important; }
+  #lh-msearch-count {
+    font-size: 0.74rem;
+    color: #67e8f9;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 1160px;
+    margin: 5px auto 0;
+    padding: 0 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Drawer backdrop & bottom sheets */
+  #lh-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #lh-sheet-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .lh-sheet {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 270;
+    max-width: 680px;
+    margin: 0 auto;
+    max-height: 82vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #0b1120;
+    border-top: 1px solid rgba(148, 163, 184, 0.26);
+    border-left: 1px solid rgba(148, 163, 184, 0.14);
+    border-right: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.62);
+    padding: 0 14px calc(env(safe-area-inset-bottom, 16px) + 18px);
+    transform: translateY(105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    visibility: hidden;
+  }
+  .lh-sheet.is-open {
+    transform: translateY(0);
+    visibility: visible;
+  }
+  .lh-sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0 10px;
+    margin-bottom: 10px;
+    background: #0b1120;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .lh-sheet-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lh-sheet-close {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.72);
+    color: #e2e8f0;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lh-sheet-sec {
+    margin-bottom: 14px;
+  }
+  .lh-sheet-lbl {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .lh-sheet-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .lh-sheet select,
+  .lh-sheet .lh-ctrl-select {
+    width: 100% !important;
+    min-height: 44px !important;
+    font-size: 15px !important;
+    border-radius: 12px !important;
+    background: rgba(15, 23, 42, 0.94) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    padding: 0 12px !important;
+  }
+  .lh-sheet-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lh-sheet-btn-row .lh-ctrl-btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+  .lh-sheet-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(52, 211, 153, 0.48);
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .lh-sheet-action-btn.is-secondary {
+    border-color: rgba(34, 211, 238, 0.4);
+    background: rgba(8, 145, 178, 0.14);
+    color: #67e8f9;
+  }
+  .lh-sheet-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lh-sheet-tabs .dm-tab {
+    width: 100% !important;
+    justify-content: space-between !important;
+    min-height: 44px !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    font-size: 0.84rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .lh-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 42, 0.72);
+    margin-bottom: 10px;
+  }
+  .lh-toggle-text {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+  .lh-switch {
+    position: relative;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.36);
+    background: rgba(51, 65, 85, 0.85);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .lh-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    transition: transform 0.18s ease;
+  }
+  .lh-switch[aria-checked="true"] {
+    background: rgba(16, 185, 129, 0.9);
+    border-color: rgba(52, 211, 153, 0.9);
+  }
+  .lh-switch[aria-checked="true"]::after {
+    transform: translateX(20px);
+    background: #04101f;
+  }
+
+  /* Ensure docked hero controls look crisp inside Settings sheet */
+  #lh-settings-dock .dm-hero-details {
+    display: block !important;
+    margin-top: 4px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+  }
+  #lh-settings-dock .dm-hero-sub-exp {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-bottom: 10px;
+  }
+
+  /* Uniform 14px titles + Ping-Pong overflow marquee + More/Less expand */
+  .lc-item-title,
+  .lc-title-text,
+  .lh-panel h3,
+  .lh-card-title {
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    line-height: 1.32 !important;
+  }
+  .lh-card-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lh-pp-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .lh-pp-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .lh-pp-inner {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  @keyframes lh-pingpong {
+    0%, 14% { transform: translateX(0); }
+    46%, 60% { transform: translateX(var(--lh-shift, 0px)); }
+    92%, 100% { transform: translateX(0); }
+  }
+  body:not(.lh-no-marquee) .lh-pp-wrap.is-overflow .lh-pp-inner {
+    animation: lh-pingpong var(--lh-dur, 7s) ease-in-out infinite;
+  }
+  .lh-more-btn {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, 0.34);
+    background: rgba(15, 23, 42, 0.88);
+    color: #67e8f9;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lh-more-btn:active { transform: scale(0.95); }
+
+  /* Collapsed compact card row vs expanded full row */
+  .lc-item.lh-row-enhanced:not(.is-expanded) .lc-item-meta-bar,
+  .lc-item.lh-row-enhanced:not(.is-expanded) .lc-item-detail {
+    display: none !important;
+  }
+  .lc-item.lh-row-enhanced {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+  .lc-item.lh-row-enhanced.is-expanded .lh-pp-wrap {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .lc-item.lh-row-enhanced.is-expanded .lh-pp-inner {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .lc-item.lh-row-enhanced.is-expanded .lc-item-meta-bar {
+    display: flex !important;
+    margin-top: 4px;
+  }
+  .lc-item.lh-row-enhanced.is-expanded .lc-item-detail {
+    display: block !important;
+    margin-top: 2px;
+  }
+
+  /* Titles view rows */
+  .lc-title-row.lh-row-enhanced {
+    padding: 6px 10px !important;
+    min-height: 44px !important;
+  }
+  .lc-title-row.lh-row-enhanced.is-expanded .lh-pp-wrap {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .lc-title-row.lh-row-enhanced.is-expanded .lh-pp-inner {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lh-pp-wrap.is-overflow .lh-pp-inner {
+      animation: none !important;
+      transform: none !important;
+    }
+    .lh-sheet, #lh-sheet-backdrop, .lh-mbar-btn {
+      transition: none !important;
+    }
+  }
+
+  /* Duplicate filter segmented control inside Filters drawer */
+  .lh-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .lh-seg-btn {
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.88);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .lh-seg-btn.is-active {
+    background: rgba(34, 211, 238, 0.22);
+    border-color: rgba(34, 211, 238, 0.78);
+    color: #67e8f9;
+  }
+  .lh-dupe-pill {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fcd34d;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .lh-dupe-hidden {
+    display: none !important;
+  }
+  .lh-row-is-dupe {
+    border-color: rgba(251, 191, 36, 0.45) !important;
+  }
+</style>
 </head>
 <body>
 
@@ -14392,6 +14941,590 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 })();
 </script>
 
+
+<!-- Mobile-first 4-button sticky top bar -->
+<div id="lh-mbar" role="region" aria-label="ListHub Toolbar">
+  <div class="lh-mbar-row">
+    <button id="lh-mbar-search" type="button" class="lh-mbar-btn lh-icon-only" aria-label="Search" aria-expanded="false" aria-controls="lh-msearch-tray">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+    </button>
+    <button id="lh-mbar-filters" type="button" class="lh-mbar-btn lh-label-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="lh-sheet-filters">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
+      <span>Filters</span>
+      <span id="lh-mbar-fbadge" class="lh-fbadge" hidden>0</span>
+    </button>
+    <button id="lh-mbar-menu" type="button" class="lh-mbar-btn lh-label-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="lh-sheet-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+      <span>Menu</span>
+    </button>
+    <button id="lh-mbar-settings" type="button" class="lh-mbar-btn lh-icon-only" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="lh-sheet-settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+  </div>
+  <div id="lh-msearch-tray" aria-hidden="true">
+    <div class="lh-msearch-inner">
+      <div class="lh-msearch-field">
+        <input id="lh-msearch-input" type="search" placeholder="Search title, source, status, or tag..." autocomplete="off" aria-label="Search lists">
+        <button id="lh-msearch-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+      </div>
+    </div>
+    <div id="lh-msearch-count"></div>
+  </div>
+</div>
+
+<div id="lh-sheet-backdrop" aria-hidden="true"></div>
+
+<!-- Filters bottom sheet -->
+<div id="lh-sheet-filters" class="lh-sheet" role="dialog" aria-modal="true" aria-label="Filters">
+  <div class="lh-sheet-head">
+    <h2 class="lh-sheet-title">Filters &amp; View</h2>
+    <button type="button" class="lh-sheet-close" data-lh-close aria-label="Close">&times;</button>
+  </div>
+  <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">Filter &amp; Sort</span>
+    <div id="lh-filters-dock" class="lh-sheet-grid"></div>
+  </div>
+  <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">Duplicates <span id="lh-dupe-count" class="lh-dupe-pill">0 dupes</span></span>
+    <div id="lh-dupe-seg" class="lh-seg" role="group" aria-label="Duplicate filter">
+      <button type="button" class="lh-seg-btn is-active" data-lh-dupe="all" aria-pressed="true">All</button>
+      <button type="button" class="lh-seg-btn" data-lh-dupe="hide" aria-pressed="false">Hide Dupes</button>
+      <button type="button" class="lh-seg-btn" data-lh-dupe="only" aria-pressed="false">Dupes Only</button>
+    </div>
+  </div>
+  <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">Page Size</span>
+    <select id="lh-m-perpage" aria-label="Page size">
+      <option value="10">10 / page</option>
+      <option value="25">25 / page</option>
+      <option value="50">50 / page</option>
+      <option value="all" selected>All</option>
+    </select>
+  </div>
+  <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">View &amp; Reset</span>
+    <div id="lh-view-dock" class="lh-sheet-btn-row"></div>
+  </div>
+</div>
+
+<!-- Menu bottom sheet -->
+<div id="lh-sheet-menu" class="lh-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="lh-sheet-head">
+    <h2 class="lh-sheet-title">Menu &amp; Tabs</h2>
+    <button type="button" class="lh-sheet-close" data-lh-close aria-label="Close">&times;</button>
+  </div>
+  <div class="lh-sheet-sec" style="display:grid;gap:8px;">
+    <a class="lh-sheet-action-btn" href="https://grabeials.github.io/drivemap-updated-stats-v2/" aria-label="Switch to DriveMap v2">
+      <span>DriveMap v2</span><span aria-hidden="true">&#8599;</span>
+    </a>
+    <button type="button" class="lh-sheet-action-btn is-secondary" id="lh-m-open-overview">
+      <span>Overview Summary</span><span aria-hidden="true">&rarr;</span>
+    </button>
+    <button type="button" class="lh-sheet-action-btn is-secondary" id="lh-m-open-splash">
+      <span>Quick Splash / Main Menu</span><span aria-hidden="true">&#9656;</span>
+    </button>
+  </div>
+  <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">All Tabs (26)</span>
+    <div id="lh-tabs-dock" class="lh-sheet-tabs"></div>
+  </div>
+</div>
+
+<!-- Settings bottom sheet -->
+<div id="lh-sheet-settings" class="lh-sheet" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="lh-sheet-head">
+    <h2 class="lh-sheet-title">Settings</h2>
+    <button type="button" class="lh-sheet-close" data-lh-close aria-label="Close">&times;</button>
+  </div>
+  <div class="lh-sheet-sec">
+    <div class="lh-toggle-row">
+      <span class="lh-toggle-text">Auto-scroll long titles</span>
+      <button type="button" id="lh-toggle-marquee" class="lh-switch" role="switch" aria-checked="true" aria-label="Auto-scroll long titles"></button>
+    </div>
+  </div>
+  <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">Display, Animation &amp; Themes</span>
+    <div id="lh-settings-dock"></div>
+  </div>
+</div>
+
+<script id="lh-mobile-v2-ui">
+(function() {
+  var MARQUEE_KEY = 'lh_auto_scroll_titles';
+  var sheets = {
+    filters: document.getElementById('lh-sheet-filters'),
+    menu: document.getElementById('lh-sheet-menu'),
+    settings: document.getElementById('lh-sheet-settings')
+  };
+  var triggers = {
+    filters: document.getElementById('lh-mbar-filters'),
+    menu: document.getElementById('lh-mbar-menu'),
+    settings: document.getElementById('lh-mbar-settings')
+  };
+  var backdrop = document.getElementById('lh-sheet-backdrop');
+  var searchBtn = document.getElementById('lh-mbar-search');
+  var searchTray = document.getElementById('lh-msearch-tray');
+  var searchInput = document.getElementById('lh-msearch-input');
+  var searchClear = document.getElementById('lh-msearch-clear');
+  var searchCount = document.getElementById('lh-msearch-count');
+  var filterBadge = document.getElementById('lh-mbar-fbadge');
+  var perPageSel = document.getElementById('lh-m-perpage');
+  var marqueeBtn = document.getElementById('lh-toggle-marquee');
+  var openKey = null;
+  var dupeMode = 'all';
+  var dupeCountEl = document.getElementById('lh-dupe-count');
+  var dupeSegBtns = document.querySelectorAll('[data-lh-dupe]');
+
+  function closeSheets() {
+    openKey = null;
+    Object.keys(sheets).forEach(function(k) {
+      if (sheets[k]) sheets[k].classList.remove('is-open');
+      if (triggers[k]) {
+        triggers[k].classList.remove('is-active');
+        triggers[k].setAttribute('aria-expanded', 'false');
+      }
+    });
+    if (backdrop) {
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function openSheet(key) {
+    if (openKey === key) { closeSheets(); return; }
+    closeSheets();
+    closeSearchTray();
+    openKey = key;
+    if (sheets[key]) sheets[key].classList.add('is-open');
+    if (triggers[key]) {
+      triggers[key].classList.add('is-active');
+      triggers[key].setAttribute('aria-expanded', 'true');
+    }
+    if (backdrop) {
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeSearchTray() {
+    if (searchTray) {
+      searchTray.classList.remove('is-open');
+      searchTray.setAttribute('aria-hidden', 'true');
+    }
+    if (searchBtn) {
+      searchBtn.classList.remove('is-active');
+      searchBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function toggleSearchTray() {
+    var opening = searchTray && !searchTray.classList.contains('is-open');
+    closeSheets();
+    if (!opening) { closeSearchTray(); return; }
+    searchTray.classList.add('is-open');
+    searchTray.setAttribute('aria-hidden', 'false');
+    searchBtn.classList.add('is-active');
+    searchBtn.setAttribute('aria-expanded', 'true');
+    syncSearchCount();
+    setTimeout(function() { if (searchInput) searchInput.focus(); }, 40);
+  }
+
+  function updateFilterBadge() {
+    var count = 0;
+    ['lc-type-filter', 'lc-cat-filter', 'lc-status-filter'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.value && el.value !== 'all') count++;
+    });
+    var sortEl = document.getElementById('lc-sort');
+    if (sortEl && sortEl.value && sortEl.value !== 'default') count++;
+    var lcSearch = document.getElementById('lc-search');
+    if (lcSearch && lcSearch.value && lcSearch.value.trim().length > 0) count++;
+    if (dupeMode !== 'all') count++;
+    if (filterBadge) {
+      filterBadge.textContent = String(count);
+      filterBadge.hidden = count === 0;
+    }
+  }
+
+  function syncSearchCount() {
+    var pill = document.getElementById('lc-showing-pill');
+    if (searchCount && pill) {
+      searchCount.textContent = pill.textContent || '';
+    }
+  }
+
+  function setMarqueeEnabled(on) {
+    var enabled = !!on;
+    document.body.classList.toggle('lh-no-marquee', !enabled);
+    if (marqueeBtn) marqueeBtn.setAttribute('aria-checked', enabled ? 'true' : 'false');
+    try { localStorage.setItem(MARQUEE_KEY, enabled ? '1' : '0'); } catch (e) {}
+    if (enabled) scheduleMeasure();
+  }
+
+  function initMarqueeToggle() {
+    var saved = '1';
+    try {
+      var v = localStorage.getItem(MARQUEE_KEY);
+      if (v === '0' || v === '1') saved = v;
+    } catch (e) {}
+    setMarqueeEnabled(saved === '1');
+    if (marqueeBtn) {
+      marqueeBtn.addEventListener('click', function() {
+        setMarqueeEnabled(marqueeBtn.getAttribute('aria-checked') !== 'true');
+      });
+    }
+  }
+
+  function dockExistingControls() {
+    var fDock = document.getElementById('lh-filters-dock');
+    var vDock = document.getElementById('lh-view-dock');
+    var tDock = document.getElementById('lh-tabs-dock');
+    var sDock = document.getElementById('lh-settings-dock');
+
+    if (fDock) {
+      ['lc-type-filter', 'lc-cat-filter', 'lc-status-filter', 'lc-sort'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+          fDock.appendChild(el);
+          el.addEventListener('change', function() { updateFilterBadge(); syncSearchCount(); });
+        }
+      });
+    }
+    if (vDock) {
+      ['lc-view-list', 'lc-view-grid', 'lc-view-titles', 'lc-reset-btn'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+          vDock.appendChild(el);
+          el.addEventListener('click', function() {
+            setTimeout(function() { updateFilterBadge(); syncSearchCount(); enhanceAllRows(); }, 30);
+          });
+        }
+      });
+    }
+    if (tDock) {
+      var origNav = document.querySelector('.dm-tabs');
+      if (origNav) {
+        var tabBtns = Array.prototype.slice.call(origNav.querySelectorAll('.dm-tab'));
+        tabBtns.forEach(function(btn) {
+          tDock.appendChild(btn);
+          btn.addEventListener('click', function() {
+            closeSheets();
+            setTimeout(scheduleMeasure, 60);
+          });
+        });
+      }
+    }
+    if (sDock) {
+      var details = document.getElementById('dm-hero-details');
+      if (details) {
+        details.classList.add('is-open');
+        details.setAttribute('aria-hidden', 'false');
+        sDock.appendChild(details);
+      }
+    }
+  }
+
+  function wireSearchProxy() {
+    var origSearch = document.getElementById('lc-search');
+    if (searchBtn) searchBtn.addEventListener('click', toggleSearchTray);
+    if (searchInput && origSearch) {
+      searchInput.value = origSearch.value || '';
+      if (searchClear) searchClear.hidden = !searchInput.value;
+      searchInput.addEventListener('input', function() {
+        var val = searchInput.value || '';
+        if (searchClear) searchClear.hidden = !val;
+        origSearch.value = val;
+        origSearch.dispatchEvent(new Event('input', { bubbles: true }));
+        updateFilterBadge();
+        setTimeout(syncSearchCount, 20);
+      });
+      if (searchClear) {
+        searchClear.addEventListener('click', function() {
+          searchInput.value = '';
+          searchClear.hidden = true;
+          origSearch.value = '';
+          origSearch.dispatchEvent(new Event('input', { bubbles: true }));
+          updateFilterBadge();
+          setTimeout(syncSearchCount, 20);
+          searchInput.focus();
+        });
+      }
+    }
+  }
+
+  function wirePageSizeProxy() {
+    if (!perPageSel) return;
+    perPageSel.addEventListener('change', function() {
+      var v = perPageSel.value;
+      var orig = document.querySelector('#lc-pager-top [data-lc-perpage]') || document.querySelector('[data-lc-perpage]');
+      if (orig) {
+        orig.value = v;
+        orig.dispatchEvent(new Event('change', { bubbles: true }));
+        setTimeout(function() { syncSearchCount(); enhanceAllRows(); }, 40);
+      }
+    });
+  }
+
+  function measureMarquees() {
+    if (document.body.classList.contains('lh-no-marquee')) return;
+    var wraps = document.querySelectorAll('.lh-pp-wrap');
+    for (var i = 0; i < wraps.length; i++) {
+      var w = wraps[i];
+      var row = w.closest('.lh-row-enhanced');
+      if (row && row.classList.contains('is-expanded')) {
+        w.classList.remove('is-overflow');
+        continue;
+      }
+      var inner = w.querySelector('.lh-pp-inner');
+      if (!inner) continue;
+      var cw = w.clientWidth;
+      var sw = inner.scrollWidth;
+      if (cw > 0 && sw > cw + 2) {
+        var diff = sw - cw + 12;
+        var dur = Math.max(4.5, Math.min(18, 3.2 + diff / 28));
+        w.style.setProperty('--lh-shift', '-' + Math.ceil(diff) + 'px');
+        w.style.setProperty('--lh-dur', dur.toFixed(2) + 's');
+        w.classList.add('is-overflow');
+      } else {
+        w.classList.remove('is-overflow');
+        w.style.removeProperty('--lh-shift');
+        w.style.removeProperty('--lh-dur');
+      }
+    }
+  }
+
+  var measureTimer = null;
+  function scheduleMeasure() {
+    if (measureTimer) clearTimeout(measureTimer);
+    measureTimer = setTimeout(measureMarquees, 60);
+  }
+
+  function enhanceContainer(box) {
+    if (!box) return;
+    var items = box.querySelectorAll('.lc-item:not(.lh-row-enhanced)');
+    for (var i = 0; i < items.length; i++) {
+      var card = items[i];
+      var titleEl = card.querySelector('.lc-item-title');
+      if (!titleEl) continue;
+      card.classList.add('lh-row-enhanced');
+      var txt = titleEl.textContent || '';
+      titleEl.textContent = '';
+      var head = document.createElement('div');
+      head.className = 'lh-pp-head';
+      var wrap = document.createElement('div');
+      wrap.className = 'lh-pp-wrap';
+      var inner = document.createElement('span');
+      inner.className = 'lh-pp-inner';
+      inner.textContent = txt;
+      wrap.appendChild(inner);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lh-more-btn';
+      btn.textContent = 'More';
+      btn.setAttribute('aria-expanded', 'false');
+      (function(c, b, w) {
+        b.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          var exp = c.classList.toggle('is-expanded');
+          b.textContent = exp ? 'Less' : 'More';
+          b.setAttribute('aria-expanded', exp ? 'true' : 'false');
+          if (exp) w.classList.remove('is-overflow');
+          else scheduleMeasure();
+        });
+      })(card, btn, wrap);
+      head.appendChild(wrap);
+      head.appendChild(btn);
+      titleEl.appendChild(head);
+    }
+
+    var trows = box.querySelectorAll('.lc-title-row:not(.lh-row-enhanced)');
+    for (var j = 0; j < trows.length; j++) {
+      var tr = trows[j];
+      var tt = tr.querySelector('.lc-title-text');
+      if (!tt) continue;
+      tr.classList.add('lh-row-enhanced');
+      var ttxt = tt.textContent || '';
+      tt.textContent = '';
+      tt.classList.add('lh-pp-wrap');
+      var tinner = document.createElement('span');
+      tinner.className = 'lh-pp-inner';
+      tinner.textContent = ttxt;
+      tt.appendChild(tinner);
+      var tbtn = document.createElement('span');
+      tbtn.className = 'lh-more-btn';
+      tbtn.setAttribute('role', 'button');
+      tbtn.setAttribute('tabindex', '0');
+      tbtn.setAttribute('aria-expanded', 'false');
+      tbtn.textContent = 'More';
+      (function(c, b, w) {
+        function toggle(ev) {
+          ev.stopPropagation();
+          ev.preventDefault();
+          var exp = c.classList.toggle('is-expanded');
+          b.textContent = exp ? 'Less' : 'More';
+          b.setAttribute('aria-expanded', exp ? 'true' : 'false');
+          if (exp) w.classList.remove('is-overflow');
+          else scheduleMeasure();
+        }
+        b.addEventListener('click', toggle);
+        b.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') toggle(ev);
+        });
+      })(tr, tbtn, tt);
+      var copiedEl = tr.querySelector('.lc-title-copied');
+      if (copiedEl) tr.insertBefore(tbtn, copiedEl);
+      else tr.appendChild(tbtn);
+    }
+  }
+
+  function normTitle(str) {
+    return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function applyDupeFilter() {
+    var containers = [
+      document.getElementById('lc-items-container'),
+      document.getElementById('lc-ov-items-container')
+    ].filter(Boolean);
+    var totalDupeGroups = 0;
+    var totalDupeRows = 0;
+
+    containers.forEach(function(box, bIdx) {
+      var rows = box.querySelectorAll('.lc-item, .lc-title-row');
+      var freq = Object.create(null);
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var inner = r.querySelector('.lh-pp-inner');
+        var raw = inner ? inner.textContent : (r.querySelector('.lc-item-title, .lc-title-text') || r).textContent;
+        var key = normTitle(raw);
+        if (!key) continue;
+        freq[key] = (freq[key] || 0) + 1;
+      }
+      var seen = Object.create(null);
+      var boxGroups = 0;
+      var boxRows = 0;
+      Object.keys(freq).forEach(function(k) {
+        if (freq[k] > 1) {
+          boxGroups++;
+          boxRows += freq[k];
+        }
+      });
+      if (bIdx === 0) {
+        totalDupeGroups = boxGroups;
+        totalDupeRows = boxRows;
+      }
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j];
+        var tInner = row.querySelector('.lh-pp-inner');
+        var tRaw = tInner ? tInner.textContent : (row.querySelector('.lc-item-title, .lc-title-text') || row).textContent;
+        var tKey = normTitle(tRaw);
+        var cnt = tKey ? (freq[tKey] || 0) : 0;
+        var isDupe = cnt > 1;
+        row.classList.toggle('lh-row-is-dupe', isDupe);
+        var hide = false;
+        if (dupeMode === 'hide' && isDupe) {
+          if (seen[tKey]) hide = true;
+          else seen[tKey] = true;
+        } else if (dupeMode === 'only' && !isDupe) {
+          hide = true;
+        }
+        row.classList.toggle('lh-dupe-hidden', hide);
+      }
+    });
+
+    if (dupeCountEl) {
+      if (totalDupeGroups === 0) dupeCountEl.textContent = '0 dupes';
+      else dupeCountEl.textContent = totalDupeGroups + (totalDupeGroups === 1 ? ' dupe' : ' dupes') + ' (' + totalDupeRows + ' rows)';
+    }
+  }
+
+  function enhanceAllRows() {
+    enhanceContainer(document.getElementById('lc-items-container'));
+    enhanceContainer(document.getElementById('lc-ov-items-container'));
+    applyDupeFilter();
+    syncSearchCount();
+    scheduleMeasure();
+  }
+
+  function boot() {
+    document.body.classList.add('lh-v2-ready');
+    dockExistingControls();
+    initMarqueeToggle();
+    wireSearchProxy();
+    wirePageSizeProxy();
+
+    dupeSegBtns.forEach(function(b) {
+      b.addEventListener('click', function() {
+        dupeMode = b.getAttribute('data-lh-dupe') || 'all';
+        dupeSegBtns.forEach(function(x) {
+          var on = x === b;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        applyDupeFilter();
+        updateFilterBadge();
+        scheduleMeasure();
+      });
+    });
+    var rstBtn = document.getElementById('lc-reset-btn');
+    if (rstBtn) {
+      rstBtn.addEventListener('click', function() {
+        dupeMode = 'all';
+        dupeSegBtns.forEach(function(x) {
+          var on = x.getAttribute('data-lh-dupe') === 'all';
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (searchInput) searchInput.value = '';
+        if (searchClear) searchClear.hidden = true;
+        if (perPageSel) perPageSel.value = 'all';
+        setTimeout(function() { applyDupeFilter(); updateFilterBadge(); }, 30);
+      });
+    }
+    if (triggers.filters) triggers.filters.addEventListener('click', function() { openSheet('filters'); });
+    if (triggers.menu) triggers.menu.addEventListener('click', function() { openSheet('menu'); });
+    if (triggers.settings) triggers.settings.addEventListener('click', function() { openSheet('settings'); });
+    if (backdrop) backdrop.addEventListener('click', closeSheets);
+
+    document.querySelectorAll('[data-lh-close]').forEach(function(b) {
+      b.addEventListener('click', closeSheets);
+    });
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Escape') { closeSheets(); closeSearchTray(); }
+    });
+
+    var ovBtn = document.getElementById('lh-m-open-overview');
+    if (ovBtn) ovBtn.addEventListener('click', function() {
+      var target = document.querySelector('[data-tab="lh-tab-overview"]');
+      if (target) target.click();
+      closeSheets();
+    });
+    var spBtn = document.getElementById('lh-m-open-splash');
+    if (spBtn) spBtn.addEventListener('click', function() {
+      closeSheets();
+      if (window.openDmSplash) window.openDmSplash();
+    });
+
+    ['lc-items-container', 'lc-ov-items-container'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el || !window.MutationObserver) return;
+      var mo = new MutationObserver(function() { enhanceAllRows(); });
+      mo.observe(el, { childList: true });
+    });
+
+    window.addEventListener('resize', scheduleMeasure);
+    enhanceAllRows();
+    updateFilterBadge();
+    setTimeout(enhanceAllRows, 250);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
 <!-- EOF_MARKER -->
