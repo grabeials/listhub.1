@@ -3860,6 +3860,82 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       grid-template-columns: 1fr !important;
     }
   }
+
+  /* Title View: ultra-clean scannable rows (>=44px tap targets, tap to copy title) */
+  .lc-items.is-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lc-title-row {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.82);
+    color: #f8fafc;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    touch-action: manipulation;
+    appearance: none;
+    -webkit-appearance: none;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .lc-title-row:active,
+  .lc-title-row:hover {
+    border-color: rgba(34, 211, 238, 0.5);
+    background: rgba(14, 165, 233, 0.14);
+  }
+  .lc-title-row.is-copied {
+    border-color: #34d399;
+    background: rgba(16, 185, 129, 0.2);
+    color: #a7f3d0;
+  }
+  .lc-title-num {
+    flex: 0 0 auto;
+    min-width: 28px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+  }
+  .lc-title-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .lc-title-copied {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #34d399;
+    display: none;
+  }
+  .lc-title-row.is-copied .lc-title-copied {
+    display: inline;
+  }
+  .lc-view-toggle-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .lc-view-toggle-group .lh-ctrl-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
 </style>
 
 </head>
@@ -4253,6 +4329,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     </button>
     <div id="dm-tabs-drawer" class="dm-tabs-drawer" aria-hidden="true"><div class="dm-drawer-inner">
       <nav class="dm-tabs" role="tablist" aria-label="ListHub Views">
+        <button type="button" class="dm-tab lh-tab-btn" role="tab" aria-selected="false" aria-controls="lh-tab-catalog" data-tab="lh-tab-catalog" style="border-color:rgba(34,211,238,0.55);background:rgba(8,145,178,0.18);">23. List Catalog <span class="dm-tcnt" id="lc-tab-count">0</span></button>
         <button class="dm-tab active" data-tab="lh-tab-overview" role="tab" aria-selected="true">1. Overview</button>
         <button class="dm-tab" data-tab="lh-tab-dx" role="tab" aria-selected="false">2. DX &amp; Rules <span class="dm-tcnt">21</span></button>
         <button class="dm-tab" data-tab="lh-tab-tasks" role="tab" aria-selected="false">3. Google Tasks <span class="dm-tcnt">25</span></button>
@@ -4278,7 +4355,6 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       <button type="button" class="dm-tab lh-tab-btn" role="tab" aria-selected="false" aria-controls="lh-tab-whiletalking50" data-tab="lh-tab-whiletalking50">Top 50 While Talking</button>
       <button type="button" class="dm-tab lh-tab-btn" role="tab" aria-selected="false" aria-controls="lh-tab-iosapps" data-tab="lh-tab-iosapps">iOS Apps &amp; Automation</button>
       <button type="button" class="dm-tab lh-tab-btn lh-tab-btn-master" role="tab" aria-selected="false" aria-controls="lh-tab-masterall" data-tab="lh-tab-masterall">22. All Lists Master <span class="dm-tcnt">468</span></button>
-              <button type="button" class="dm-tab lh-tab-btn" role="tab" aria-selected="false" aria-controls="lh-tab-catalog" data-tab="lh-tab-catalog" style="border-color:rgba(34,211,238,0.55);background:rgba(8,145,178,0.18);">23. List Catalog <span class="dm-tcnt" id="lc-tab-count">0</span></button>
       </nav>
     </div></div>
   </div>
@@ -4353,6 +4429,53 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     </div>
 
     <div class="lh-ov-stack" id="lh-ov-stack">
+      <!-- 0. List Catalog (All-in-One Flat Index) - FIRST & OPEN BY DEFAULT -->
+      <div class="lh-dd-card" id="lh-dd-catalog-card">
+        <button type="button" class="lh-dd-toggle" id="lh-dd-catalog-btn" aria-expanded="true" aria-controls="lh-dd-catalog-body" onclick="window.toggleLhDd('lh-dd-catalog-btn','lh-dd-catalog-body')">
+          <span class="lh-dd-toggle-left">
+            <span class="lh-dd-kicker">Catalog</span>
+            <span>List Catalog (All-in-One Flat Index)</span>
+            <span class="lh-dd-count" id="lc-ov-count">0</span>
+          </span>
+          <span class="lh-dd-chev" aria-hidden="true">&#9662;</span>
+        </button>
+        <div class="lh-dd-body is-open" id="lh-dd-catalog-body">
+          <div class="lc-wrap">
+            <div class="lc-meta-row">
+              <span class="lc-status-pill" id="lc-ov-showing-pill">Showing 0 of 0 items (All, no limit)</span>
+              <span id="lc-ov-copy-toast" style="font-size:0.78rem;color:#34d399;font-weight:700;min-height:1em;"></span>
+            </div>
+            <div class="lh-ctrl-bar">
+              <input type="search" id="lc-ov-search" class="lh-ctrl-input" placeholder="Search all titles, sources, status, or tags..." autocomplete="off" aria-label="Search Overview List Catalog">
+              <select id="lc-ov-cat-filter" class="lh-ctrl-select" aria-label="Filter overview catalog by source">
+                <option value="all">Source: All Tabs</option>
+              </select>
+              <select id="lc-ov-status-filter" class="lh-ctrl-select" aria-label="Filter overview catalog by status">
+                <option value="all">Status: All</option>
+              </select>
+              <select id="lc-ov-sort" class="lh-ctrl-select" aria-label="Sort overview catalog">
+                <option value="default">Sort: Source Order</option>
+                <option value="az">Sort: A to Z</option>
+                <option value="za">Sort: Z to A</option>
+                <option value="newest">Sort: Newest First</option>
+                <option value="oldest">Sort: Oldest First</option>
+                <option value="largest">Sort: Largest / Count</option>
+              </select>
+            </div>
+            <div class="lh-ctrl-bar" style="justify-content:space-between;margin-bottom:4px;">
+              <div class="lc-view-toggle-group">
+                <button type="button" class="lh-ctrl-btn is-active" data-lc-view="list" aria-pressed="true">List</button>
+                <button type="button" class="lh-ctrl-btn" data-lc-view="grid" aria-pressed="false">Grid</button>
+                <button type="button" class="lh-ctrl-btn" data-lc-view="titles" aria-pressed="false">Titles</button>
+                <button type="button" class="lh-ctrl-btn" data-lc-reset="1">Reset</button>
+              </div>
+              <button type="button" class="lh-ctrl-btn" id="lc-ov-open-btn">Open Full Tab</button>
+            </div>
+            <div class="lc-items" id="lc-ov-items-container"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- 1. Summary KPIs -->
       <div class="lh-dd-card" id="lh-dd-kpis-card">
         <button type="button" class="lh-dd-toggle" id="lh-dd-kpis-btn" aria-expanded="true" aria-controls="lh-dd-kpis-body" onclick="window.toggleLhDd('lh-dd-kpis-btn','lh-dd-kpis-body')">
@@ -4534,28 +4657,6 @@ body.dm-no-anim .dm-dna-card.is-active::after {
               Strictly focused on verified lists, checklists, indexes, and version lists only. Built on the exact DriveMap.html visual shell (ID: <code>[redacted-drive-id-001]</code>) with an original animated 3D stacked checklist SVG logo. Offline-first with defensive <code>localStorage</code> persistence and partial email masking.
             </p>
           </div>
-        </div>
-      </div>
-
-      <!-- 4. List Catalog (All-in-One Flat Index Search) collapsible section -->
-      <div class="lh-dd-card" id="lh-dd-catalog-card">
-        <button type="button" class="lh-dd-toggle" id="lh-dd-catalog-btn" aria-expanded="false" aria-controls="lh-dd-catalog-body" onclick="window.toggleLhDd('lh-dd-catalog-btn','lh-dd-catalog-body')">
-          <span class="lh-dd-toggle-left">
-            <span class="lh-dd-kicker">Catalog</span>
-            <span>List Catalog (All-in-One Flat Index)</span>
-            <span class="lh-dd-count" id="lc-ov-count">0</span>
-          </span>
-          <span class="lh-dd-chev" aria-hidden="true">&#9662;</span>
-        </button>
-        <div class="lh-dd-body" id="lh-dd-catalog-body">
-          <p class="lh-muted" style="margin:0 0 10px;">
-            Single flat searchable folder-style index combining every embedded list and item across ListHub with zero forced subfolders and zero display cap.
-          </p>
-          <div class="lh-ctrl-bar">
-            <input type="search" id="lc-ov-search" class="lh-ctrl-input" placeholder="Search all items & jump to catalog..." autocomplete="off">
-            <button type="button" class="lh-ctrl-btn is-active" id="lc-ov-open-btn">Open Full List Catalog</button>
-          </div>
-          <div id="lc-ov-summary" class="lc-meta-row"></div>
         </div>
       </div>
     </div>
@@ -13552,10 +13653,11 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       </select>
     </div>
     <div class="lh-ctrl-bar" style="justify-content:space-between;margin-bottom:4px;">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="lh-ctrl-btn is-active" id="lc-view-list" aria-pressed="true">List View</button>
-        <button type="button" class="lh-ctrl-btn" id="lc-view-grid" aria-pressed="false">Grid Tiles</button>
-        <button type="button" class="lh-ctrl-btn" id="lc-reset-btn">Reset Filters</button>
+      <div class="lc-view-toggle-group">
+        <button type="button" class="lh-ctrl-btn is-active" data-lc-view="list" id="lc-view-list" aria-pressed="true">List</button>
+        <button type="button" class="lh-ctrl-btn" data-lc-view="grid" id="lc-view-grid" aria-pressed="false">Grid</button>
+        <button type="button" class="lh-ctrl-btn" data-lc-view="titles" id="lc-view-titles" aria-pressed="false">Titles</button>
+        <button type="button" class="lh-ctrl-btn" data-lc-reset="1" id="lc-reset-btn">Reset</button>
       </div>
       <span id="lc-copy-toast" style="font-size:0.78rem;color:#34d399;font-weight:700;min-height:1em;"></span>
     </div>
@@ -13709,40 +13811,50 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     statusSet[item.status] = (statusSet[item.status] || 0) + 1;
   });
 
-  var catSel = document.getElementById("lc-cat-filter");
-  if (catSel) {
-    var srcKeys = Object.keys(catSet).sort();
-    catSel.innerHTML = '<option value="all">Source: All Tabs (' + catalog.length + ')</option>' +
-      srcKeys.map(function(k) {
-        return '<option value="' + esc(k) + '">' + esc(k) + ' (' + catSet[k] + ')</option>';
-      }).join("");
-  }
+  var catSels = [document.getElementById("lc-cat-filter"), document.getElementById("lc-ov-cat-filter")].filter(Boolean);
+  var stSels = [document.getElementById("lc-status-filter"), document.getElementById("lc-ov-status-filter")].filter(Boolean);
+  var searchEls = [document.getElementById("lc-search"), document.getElementById("lc-ov-search")].filter(Boolean);
+  var sortEls = [document.getElementById("lc-sort"), document.getElementById("lc-ov-sort")].filter(Boolean);
+  var pills = [document.getElementById("lc-showing-pill"), document.getElementById("lc-ov-showing-pill")].filter(Boolean);
+  var boxes = [document.getElementById("lc-items-container"), document.getElementById("lc-ov-items-container")].filter(Boolean);
+  var toasts = [document.getElementById("lc-copy-toast"), document.getElementById("lc-ov-copy-toast")].filter(Boolean);
 
-  var stSel = document.getElementById("lc-status-filter");
-  if (stSel) {
-    var stKeys = Object.keys(statusSet).sort();
-    stSel.innerHTML = '<option value="all">Status: All</option>' +
-      stKeys.map(function(k) {
-        return '<option value="' + esc(k) + '">' + esc(k) + ' (' + statusSet[k] + ')</option>';
-      }).join("");
-  }
+  var srcKeys = Object.keys(catSet).sort();
+  var catOptionsHtml = '<option value="all">Source: All Tabs (' + catalog.length + ')</option>' +
+    srcKeys.map(function(k) {
+      return '<option value="' + esc(k) + '">' + esc(k) + ' (' + catSet[k] + ')</option>';
+    }).join("");
+  catSels.forEach(function(el) { el.innerHTML = catOptionsHtml; });
 
-  // Update badges
+  var stKeys = Object.keys(statusSet).sort();
+  var stOptionsHtml = '<option value="all">Status: All</option>' +
+    stKeys.map(function(k) {
+      return '<option value="' + esc(k) + '">' + esc(k) + ' (' + statusSet[k] + ')</option>';
+    }).join("");
+  stSels.forEach(function(el) { el.innerHTML = stOptionsHtml; });
+
   var tabBadge = document.getElementById("lc-tab-count");
   if (tabBadge) tabBadge.textContent = String(catalog.length);
   var ovBadge = document.getElementById("lc-ov-count");
   if (ovBadge) ovBadge.textContent = String(catalog.length);
-  var ovSummary = document.getElementById("lc-ov-summary");
-  if (ovSummary) {
-    ovSummary.innerHTML = '<span class="lc-status-pill">' + catalog.length + ' total items across ' + Object.keys(catSet).length + ' sources (All, no limit)</span>';
-  }
 
   var state = { q: "", cat: "all", status: "all", sort: "default", view: "list" };
 
+  function syncControls() {
+    searchEls.forEach(function(el) { if (el.value !== state.q) el.value = state.q; });
+    catSels.forEach(function(el) { if (el.value !== state.cat) el.value = state.cat; });
+    stSels.forEach(function(el) { if (el.value !== state.status) el.value = state.status; });
+    sortEls.forEach(function(el) { if (el.value !== state.sort) el.value = state.sort; });
+    var vBtns = document.querySelectorAll("[data-lc-view]");
+    vBtns.forEach(function(b) {
+      var on = b.getAttribute("data-lc-view") === state.view;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   function renderCatalog() {
-    var box = document.getElementById("lc-items-container");
-    var pill = document.getElementById("lc-showing-pill");
-    if (!box) return;
+    if (!boxes.length) return;
     var q = state.q.trim().toLowerCase();
     var hits = catalog.filter(function(item) {
       if (state.cat !== "all" && item.source !== state.cat) return false;
@@ -13761,126 +13873,129 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     else if (state.sort === "largest") hits.sort(function(a, b) { return (b.count || 0) - (a.count || 0) || a.title.localeCompare(b.title); });
     else hits.sort(function(a, b) { return a._idx - b._idx; });
 
-    if (pill) pill.textContent = "Showing " + hits.length + " of " + catalog.length + " items (All, no limit)";
-    box.classList.toggle("is-grid", state.view === "grid");
+    var pillText = "Showing " + hits.length + " of " + catalog.length + " items (All, no limit)";
+    pills.forEach(function(p) { p.textContent = pillText; });
 
+    var html = "";
     if (!hits.length) {
-      box.innerHTML = '<div class="lc-empty">No items match your current filter. Try clearing search or selecting All sources.</div>';
+      html = '<div class="lc-empty">No items match your current filter. Try clearing search or selecting All sources.</div>';
+    } else if (state.view === "titles") {
+      var tparts = new Array(hits.length);
+      for (var t = 0; t < hits.length; t++) {
+        var ti = hits[t];
+        tparts[t] =
+          '<button type="button" class="lc-title-row" data-lc-copy="' + esc(ti.title) + '">' +
+            '<span class="lc-title-num">' + (t + 1) + '</span>' +
+            '<span class="lc-title-text">' + esc(ti.title) + '</span>' +
+            '<span class="lc-title-copied">Copied</span>' +
+          '</button>';
+      }
+      html = tparts.join("");
+    } else {
+      var parts = new Array(hits.length);
+      for (var i = 0; i < hits.length; i++) {
+        var it = hits[i];
+        var copyText = "[" + it.id + "] " + it.title + " | Source: " + it.source + " | Status: " + it.status + (it.date ? (" | Date: " + it.date) : "") + (it.detail ? (" | " + it.detail) : "");
+        parts[i] =
+          '<div class="lc-item">' +
+            '<div class="lc-item-top">' +
+              '<div class="lc-item-title">' + esc(it.title) + '</div>' +
+              '<button type="button" class="lc-copy-btn" data-lc-copy="' + esc(copyText) + '">Copy</button>' +
+            '</div>' +
+            '<div class="lc-item-badges">' +
+              '<span class="lc-badge">' + esc(it.id) + '</span>' +
+              '<span class="lc-badge lc-badge-src">' + esc(it.source) + '</span>' +
+              '<span class="lc-badge lc-badge-st">' + esc(it.status) + '</span>' +
+              (it.date ? '<span class="lc-badge">' + esc(it.date) + '</span>' : '') +
+              (it.count > 0 ? '<span class="lc-badge">Count: ' + it.count + '</span>' : '') +
+            '</div>' +
+            (it.detail ? '<div class="lc-item-detail">' + esc(it.detail) + '</div>' : '') +
+          '</div>';
+      }
+      html = parts.join("");
+    }
+
+    boxes.forEach(function(box) {
+      box.classList.toggle("is-grid", state.view === "grid");
+      box.classList.toggle("is-titles", state.view === "titles");
+      box.innerHTML = html;
+    });
+  }
+
+  searchEls.forEach(function(el) {
+    el.addEventListener("input", function() { state.q = el.value || ""; syncControls(); renderCatalog(); });
+  });
+  catSels.forEach(function(el) {
+    el.addEventListener("change", function() { state.cat = el.value; syncControls(); renderCatalog(); });
+  });
+  stSels.forEach(function(el) {
+    el.addEventListener("change", function() { state.status = el.value; syncControls(); renderCatalog(); });
+  });
+  sortEls.forEach(function(el) {
+    el.addEventListener("change", function() { state.sort = el.value; syncControls(); renderCatalog(); });
+  });
+
+  document.addEventListener("click", function(ev) {
+    var t = ev.target && ev.target.closest ? ev.target : null;
+    if (!t) return;
+
+    var vBtn = t.closest("[data-lc-view]");
+    if (vBtn) {
+      state.view = vBtn.getAttribute("data-lc-view") || "list";
+      syncControls();
+      renderCatalog();
       return;
     }
 
-    var parts = new Array(hits.length);
-    for (var i = 0; i < hits.length; i++) {
-      var it = hits[i];
-      var copyText = "[" + it.id + "] " + it.title + " | Source: " + it.source + " | Status: " + it.status + (it.date ? (" | Date: " + it.date) : "") + (it.detail ? (" | " + it.detail) : "");
-      parts[i] =
-        '<div class="lc-item">' +
-          '<div class="lc-item-top">' +
-            '<div class="lc-item-title">' + esc(it.title) + '</div>' +
-            '<button type="button" class="lc-copy-btn" data-lc-copy="' + esc(copyText) + '">Copy</button>' +
-          '</div>' +
-          '<div class="lc-item-badges">' +
-            '<span class="lc-badge">' + esc(it.id) + '</span>' +
-            '<span class="lc-badge lc-badge-src">' + esc(it.source) + '</span>' +
-            '<span class="lc-badge lc-badge-st">' + esc(it.status) + '</span>' +
-            (it.date ? '<span class="lc-badge">' + esc(it.date) + '</span>' : '') +
-            (it.count > 0 ? '<span class="lc-badge">Count: ' + it.count + '</span>' : '') +
-          '</div>' +
-          (it.detail ? '<div class="lc-item-detail">' + esc(it.detail) + '</div>' : '') +
-        '</div>';
-    }
-    box.innerHTML = parts.join("");
-  }
-
-  var searchEl = document.getElementById("lc-search");
-  var sortEl = document.getElementById("lc-sort");
-  var viewListBtn = document.getElementById("lc-view-list");
-  var viewGridBtn = document.getElementById("lc-view-grid");
-  var resetBtn = document.getElementById("lc-reset-btn");
-  var toastEl = document.getElementById("lc-copy-toast");
-
-  if (searchEl) searchEl.addEventListener("input", function() { state.q = searchEl.value || ""; renderCatalog(); });
-  if (catSel) catSel.addEventListener("change", function() { state.cat = catSel.value; renderCatalog(); });
-  if (stSel) stSel.addEventListener("change", function() { state.status = stSel.value; renderCatalog(); });
-  if (sortEl) sortEl.addEventListener("change", function() { state.sort = sortEl.value; renderCatalog(); });
-
-  if (viewListBtn && viewGridBtn) {
-    viewListBtn.addEventListener("click", function() {
-      state.view = "list";
-      viewListBtn.classList.add("is-active");
-      viewGridBtn.classList.remove("is-active");
-      viewListBtn.setAttribute("aria-pressed", "true");
-      viewGridBtn.setAttribute("aria-pressed", "false");
-      renderCatalog();
-    });
-    viewGridBtn.addEventListener("click", function() {
-      state.view = "grid";
-      viewGridBtn.classList.add("is-active");
-      viewListBtn.classList.remove("is-active");
-      viewGridBtn.setAttribute("aria-pressed", "true");
-      viewListBtn.setAttribute("aria-pressed", "false");
-      renderCatalog();
-    });
-  }
-
-  if (resetBtn) {
-    resetBtn.addEventListener("click", function() {
+    var rBtn = t.closest("[data-lc-reset]");
+    if (rBtn) {
       state.q = ""; state.cat = "all"; state.status = "all"; state.sort = "default";
-      if (searchEl) searchEl.value = "";
-      if (catSel) catSel.value = "all";
-      if (stSel) stSel.value = "all";
-      if (sortEl) sortEl.value = "default";
+      syncControls();
       renderCatalog();
-    });
-  }
-
-  // Overview quick-open List Catalog
-  var ovOpenBtn = document.getElementById("lc-ov-open-btn");
-  var ovSearch = document.getElementById("lc-ov-search");
-  if (ovOpenBtn) {
-    ovOpenBtn.addEventListener("click", function() {
-      if (ovSearch && ovSearch.value.trim()) {
-        state.q = ovSearch.value.trim();
-        if (searchEl) searchEl.value = state.q;
-        renderCatalog();
-      }
-      var tabBtn = document.querySelector('.dm-tab[data-tab="lh-tab-catalog"]');
-      if (tabBtn) tabBtn.click();
-    });
-  }
-
-  // 1-tap Copy handler
-  document.addEventListener("click", function(ev) {
-    var btn = ev.target && ev.target.closest ? ev.target.closest(".lc-copy-btn") : null;
-    if (!btn) return;
-    var payload = btn.getAttribute("data-lc-copy") || "";
-    function done() {
-      btn.textContent = "Copied";
-      btn.classList.add("is-copied");
-      if (toastEl) toastEl.textContent = "Copied to clipboard";
-      setTimeout(function() {
-        btn.textContent = "Copy";
-        btn.classList.remove("is-copied");
-        if (toastEl) toastEl.textContent = "";
-      }, 1500);
+      return;
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(payload).then(done).catch(function() {
+
+    var copyBtn = t.closest(".lc-copy-btn, .lc-title-row");
+    if (copyBtn) {
+      var payload = copyBtn.getAttribute("data-lc-copy") || "";
+      var isTitle = copyBtn.classList.contains("lc-title-row");
+      function done() {
+        if (!isTitle) copyBtn.textContent = "Copied";
+        copyBtn.classList.add("is-copied");
+        toasts.forEach(function(te) { te.textContent = "Copied to clipboard"; });
+        setTimeout(function() {
+          if (!isTitle) copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("is-copied");
+          toasts.forEach(function(te) { te.textContent = ""; });
+        }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(done).catch(function() {
+          var ta = document.createElement("textarea");
+          ta.value = payload; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta); done();
+        });
+      } else {
         var ta = document.createElement("textarea");
         ta.value = payload; ta.style.position = "fixed"; ta.style.opacity = "0";
         document.body.appendChild(ta); ta.select();
         try { document.execCommand("copy"); } catch (e) {}
         document.body.removeChild(ta); done();
-      });
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = payload; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      document.body.removeChild(ta); done();
+      }
     }
   });
 
+  var ovOpenBtn = document.getElementById("lc-ov-open-btn");
+  if (ovOpenBtn) {
+    ovOpenBtn.addEventListener("click", function() {
+      var tabBtn = document.querySelector('.dm-tab[data-tab="lh-tab-catalog"]');
+      if (tabBtn) tabBtn.click();
+    });
+  }
+
+  syncControls();
   renderCatalog();
 })();
 </script>
