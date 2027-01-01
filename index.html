@@ -15,7 +15,7 @@ window.__LH_CAT_REG = function(source, items) {
 };
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ListHub</title>
+<title>ListHub 1 - Index Only (130 Lists, 1.43 MB)</title>
 <style>
   :root {
     --dm-bg: #050814;
@@ -4199,7 +4199,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   </g>
 </svg></div>
         <div class="dm-title-wrap">
-          <h1>ListHub</h1>
+          <h1>ListHub 1 - Index Only (130 Lists, 1.43 MB)</h1>
         </div>
       </div>
       <div class="dm-hero-actions">
@@ -6738,7 +6738,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 
 
   <footer class="lh-footer">
-    ListHub | Index-Only Edition (130 Lists) | Offline-Ready Single-File HTML | Refreshed: 2027-01-01 PT | 28 original embedded lists (2,162 tracked items) + 102 canonical Master Additions (~14,676 tracked items) = 130 unified index rows (~16,838 tracked items total) | 1 summary row per list, zero unpacked item text inside catalog rows | Excludes duplicate/backup copies, trashed files, 2023 Gmail draft, legal drafts, billing balances, phone numbers, emails, tokens, raw Drive IDs &amp; Drive URLs | Max 50 lists per page | Mixed rollback ref: <code>35ddc7b</code>
+    ListHub 1 - Index Only (130 Lists, 1.43 MB) | Offline-Ready Single-File HTML | Refreshed: 2027-01-01 PT | 28 original embedded lists (2,162 tracked items) + 102 canonical Master Additions (~14,676 tracked items) = 130 unified index rows (~16,838 tracked items total) | 1 summary row per list, zero unpacked item text inside catalog rows | Excludes duplicate/backup copies, trashed files, 2023 Gmail draft, legal drafts, billing balances, phone numbers, emails, tokens, raw Drive IDs &amp; Drive URLs | Max 50 lists per page | Mixed rollback ref: <code>35ddc7b</code>
   </footer>
 </main>
 
@@ -13890,6 +13890,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       status: String(status),
       date: String(date),
       count: count,
+      bytes: Number(o.bytes || 0) || 0,
       detail: detailParts.join(" | "),
       tags: tags,
       url: url
@@ -14107,6 +14108,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
                 '<span class="lc-badge lc-badge-type">' + esc(it.sourceType || "Original 28") + '</span>' +
                 '<span class="lc-badge">' + esc(it.id) + '</span>' +
                 (it.count > 0 ? '<span class="lc-badge lc-badge-cnt">' + it.count.toLocaleString() + ' items</span>' : '<span class="lc-badge">1 entry</span>') +
+                (it.bytes > 0 ? '<span class="lc-badge">' + (it.bytes >= 1000000 ? (it.bytes / 1000000).toFixed(2) + ' MB' : (it.bytes >= 1000 ? (it.bytes / 1000).toFixed(1) + ' KB' : it.bytes + ' B')) + '</span>' : '') +
                 '<span class="lc-badge lc-badge-st">' + esc(it.status) + '</span>' +
                 (it.date ? '<span class="lc-badge">' + esc(it.date) + '</span>' : '') +
               '</div>' +
