@@ -6738,7 +6738,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 
 
   <footer class="lh-footer">
-    ListHub 1 - Index Only (130 Lists, 1.43 MB) | Offline-Ready Single-File HTML | Refreshed: 2027-01-01 PT | 28 original embedded lists (2,162 tracked items) + 102 canonical Master Additions (~14,676 tracked items) = 130 unified index rows (~16,838 tracked items total) | 1 summary row per list, zero unpacked item text inside catalog rows | Excludes duplicate/backup copies, trashed files, 2023 Gmail draft, legal drafts, billing balances, phone numbers, emails, tokens, raw Drive IDs &amp; Drive URLs | Max 50 lists per page | Mixed rollback ref: <code>35ddc7b</code>
+    ListHub 1 - Index Only (130 Lists, 1.43 MB) | Offline-Ready Single-File HTML | Refreshed: 2027-01-01 PT | 28 original embedded lists (2,162 tracked items) + 102 canonical Master Additions (~14,676 tracked items) = 130 unified index rows (~16,838 tracked items total) | 1 summary row per list, zero unpacked item text inside catalog rows | Excludes duplicate/backup copies, trashed files, 2023 Gmail draft, legal drafts, billing balances, phone numbers, emails, tokens, raw Drive IDs &amp; Drive URLs | 10 / 25 / 50 / All (default All for catalog, 50 for large non-catalog lists) | Mixed rollback ref: <code>35ddc7b</code>
   </footer>
 </main>
 
@@ -13717,10 +13717,10 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   <div class="lh-card lc-wrap">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
       <h2 class="lh-card-title" style="margin:0;">23. List Catalog <span class="lh-badge lh-badge-cyan">Index-Only (130 Lists)</span></h2>
-      <span class="lc-status-pill" id="lc-showing-pill">Showing 0 of 130 lists (max 50/page)</span>
+      <span class="lc-status-pill" id="lc-showing-pill">Showing 1-130 of 130 lists</span>
     </div>
     <p class="lh-muted" style="margin:0;">
-      Unified index-only directory of all 130 lists in ListHub (28 original embedded lists + 102 canonical Master Additions, 1 summary row per list, zero unpacked item dumps). Paginated at 50 per page max, snapshot 2027-01-01 PT.
+      Unified index-only directory of all 130 lists in ListHub (28 original embedded lists + 102 canonical Master Additions, 1 summary row per list, zero unpacked item dumps). View selector: 10 / 25 / 50 / All (defaults to All so you can see all 130 lists at once), snapshot 2027-01-01 PT.
     </p>
     <div class="lh-ctrl-bar">
       <input type="search" id="lc-search" class="lh-ctrl-input" placeholder="Search title, source, status, details, or tag..." autocomplete="off" aria-label="Search List Catalog">
@@ -13991,31 +13991,37 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   var ovBadge = document.getElementById("lc-ov-count");
   if (ovBadge) ovBadge.textContent = String(catalog.length);
 
-  var state = { q: "", type: "all", cat: "all", status: "all", sort: "default", view: "list", page: 1, perPage: 50 };
+  var state = { q: "", type: "all", cat: "all", status: "all", sort: "default", view: "list", page: 1, perPage: "all" };
   var pagerTops = [document.getElementById("lc-pager-top"), document.getElementById("lc-ov-pager-top")].filter(Boolean);
   var pagerBots = [document.getElementById("lc-pager-bot"), document.getElementById("lc-ov-pager-bot")].filter(Boolean);
 
   function clampPerPage(v) {
+    if (String(v) === "all" || v === 0) return "all";
     var n = Number(v) || 50;
-    if (n > 50) n = 50;
-    if (n !== 10 && n !== 25 && n !== 50) n = 50;
+    if (n !== 10 && n !== 25 && n !== 50) return "all";
     return n;
   }
 
   function renderPagerHtml(page, totalPages, startIdx, endIdx, total, perPage) {
+    var isAll = (perPage === "all");
     var prevDis = page <= 1 ? ' disabled' : '';
     var nextDis = page >= totalPages ? ' disabled' : '';
     var rangeStr = total > 0 ? ((startIdx + 1) + "-" + endIdx + " of " + total) : "0 of 0";
-    return (
+    var btnsHtml = isAll ? '' : (
       '<div class="lh-pager-btns">' +
         '<button type="button" class="lh-pager-btn" data-lc-page="prev"' + prevDis + '>Prev</button>' +
         '<button type="button" class="lh-pager-btn" data-lc-page="next"' + nextDis + '>Next</button>' +
-      '</div>' +
-      '<div class="lh-pager-info">Page ' + page + ' of ' + totalPages + ' (showing ' + rangeStr + ')</div>' +
-      '<select class="lh-pager-size" data-lc-perpage="1" aria-label="Items per page">' +
+      '</div>'
+    );
+    var infoText = isAll ? ('Showing ' + rangeStr) : ('Page ' + page + ' of ' + totalPages + ' (showing ' + rangeStr + ')');
+    return (
+      btnsHtml +
+      '<div class="lh-pager-info">' + infoText + '</div>' +
+      '<select class="lh-pager-size" data-lc-perpage="1" aria-label="Lists per page">' +
         '<option value="10"' + (perPage === 10 ? ' selected' : '') + '>10 / page</option>' +
         '<option value="25"' + (perPage === 25 ? ' selected' : '') + '>25 / page</option>' +
-        '<option value="50"' + (perPage === 50 ? ' selected' : '') + '>50 / page (max)</option>' +
+        '<option value="50"' + (perPage === 50 ? ' selected' : '') + '>50 / page</option>' +
+        '<option value="all"' + (isAll ? ' selected' : '') + '>All</option>' +
       '</select>'
     );
   }
@@ -14059,21 +14065,25 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     else hits.sort(function(a, b) { return a._idx - b._idx; });
 
     var total = hits.length;
-    var totalPages = Math.max(1, Math.ceil(total / state.perPage));
+    var isAll = (state.perPage === "all");
+    var effPerPage = isAll ? Math.max(1, total) : state.perPage;
+    var totalPages = isAll ? 1 : Math.max(1, Math.ceil(total / effPerPage));
     lastTotalPages = totalPages;
     if (state.page > totalPages) state.page = totalPages;
     if (state.page < 1) state.page = 1;
 
-    var startIdx = (state.page - 1) * state.perPage;
-    var endIdx = Math.min(total, startIdx + state.perPage);
-    var pageSlice = hits.slice(startIdx, endIdx);
+    var startIdx = isAll ? 0 : (state.page - 1) * effPerPage;
+    var endIdx = isAll ? total : Math.min(total, startIdx + effPerPage);
+    var pageSlice = isAll ? hits : hits.slice(startIdx, endIdx);
 
     var filteredTracked = hits.reduce(function(sum, it) {
       return sum + (it.count > 0 ? it.count : 1);
     }, 0);
     var pillText = total > 0
-      ? ("Page " + state.page + " of " + totalPages + " (showing " + (startIdx + 1) + "-" + endIdx + " of " + total + " lists, " + filteredTracked.toLocaleString() + " tracked items, max 50/page)")
-      : ("Showing 0 of " + catalog.length + " lists (max 50/page)");
+      ? (isAll
+          ? ("Showing " + (startIdx + 1) + "-" + endIdx + " of " + total + " lists (" + filteredTracked.toLocaleString() + " tracked items)")
+          : ("Page " + state.page + " of " + totalPages + " (showing " + (startIdx + 1) + "-" + endIdx + " of " + total + " lists, " + filteredTracked.toLocaleString() + " tracked items)"))
+      : ("Showing 0 of " + catalog.length + " lists");
     pills.forEach(function(p) { p.textContent = pillText; });
 
     var pagerHtml = renderPagerHtml(state.page, totalPages, startIdx, endIdx, total, state.perPage);
@@ -14241,14 +14251,16 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     if (!autoState[id]) autoState[id] = { page: 1, perPage: 50 };
     if (resetPage) autoState[id].page = 1;
     var st = autoState[id];
-    var totalPages = Math.max(1, Math.ceil(total / st.perPage));
+    var isAll = (st.perPage === "all");
+    var eff = isAll ? Math.max(1, total) : st.perPage;
+    var totalPages = isAll ? 1 : Math.max(1, Math.ceil(total / eff));
     if (st.page > totalPages) st.page = totalPages;
     if (st.page < 1) st.page = 1;
-    var start = (st.page - 1) * st.perPage;
-    var end = Math.min(total, start + st.perPage);
+    var start = isAll ? 0 : (st.page - 1) * eff;
+    var end = isAll ? total : Math.min(total, start + eff);
 
     for (var i = 0; i < total; i++) {
-      kids[i].classList.toggle("lh-pag-hidden", i < start || i >= end);
+      kids[i].classList.toggle("lh-pag-hidden", !isAll && (i < start || i >= end));
     }
 
     if (!topBar) {
@@ -14267,15 +14279,37 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     botBar.style.display = "flex";
     var prevDis = st.page <= 1 ? " disabled" : "";
     var nextDis = st.page >= totalPages ? " disabled" : "";
-    var html =
+    var apBtns = isAll ? '' : (
       '<div class="lh-pager-btns">' +
         '<button type="button" class="lh-pager-btn" data-ap-id="' + id + '" data-ap-dir="prev"' + prevDis + '>Prev</button>' +
         '<button type="button" class="lh-pager-btn" data-ap-id="' + id + '" data-ap-dir="next"' + nextDis + '>Next</button>' +
-      '</div>' +
-      '<div class="lh-pager-info">Page ' + st.page + ' of ' + totalPages + ' (showing ' + (start + 1) + '-' + end + ' of ' + total + ', max 50/page)</div>';
+      '</div>'
+    );
+    var apInfo = isAll
+      ? ('Showing 1-' + total + ' of ' + total)
+      : ('Page ' + st.page + ' of ' + totalPages + ' (showing ' + (start + 1) + '-' + end + ' of ' + total + ')');
+    var html =
+      apBtns +
+      '<div class="lh-pager-info">' + apInfo + '</div>' +
+      '<select class="lh-pager-size" data-ap-perpage="' + id + '" aria-label="Items per page">' +
+        '<option value="10"' + (st.perPage === 10 ? ' selected' : '') + '>10 / page</option>' +
+        '<option value="25"' + (st.perPage === 25 ? ' selected' : '') + '>25 / page</option>' +
+        '<option value="50"' + (st.perPage === 50 ? ' selected' : '') + '>50 / page</option>' +
+        '<option value="all"' + (isAll ? ' selected' : '') + '>All</option>' +
+      '</select>';
     topBar.innerHTML = html;
     botBar.innerHTML = html;
   }
+
+  document.addEventListener("change", function(ev) {
+    var sel = ev.target && ev.target.closest ? ev.target.closest("[data-ap-perpage]") : null;
+    if (!sel) return;
+    var id = sel.getAttribute("data-ap-perpage");
+    if (!autoState[id]) autoState[id] = { page: 1, perPage: 50 };
+    autoState[id].perPage = clampPerPage(sel.value);
+    autoState[id].page = 1;
+    applyAutoPager(id, true);
+  });
 
   document.addEventListener("click", function(ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest("[data-ap-id]") : null;
