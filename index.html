@@ -3936,6 +3936,69 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     min-height: 44px;
     padding: 8px 14px;
   }
+
+  /* Pagination bar (max 50 items per page, >=44px tap targets) */
+  .lh-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    background: rgba(10, 16, 36, 0.86);
+    margin: 6px 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .lh-pager-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .lh-pager-btn {
+    min-height: 44px;
+    min-width: 68px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    background: rgba(14, 165, 233, 0.16);
+    color: #e0f2fe;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+  .lh-pager-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .lh-pager-info {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1.3;
+    flex: 1 1 160px;
+    text-align: center;
+  }
+  .lh-pager-size {
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    background: rgba(15, 23, 42, 0.95);
+    color: #f8fafc;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .lh-pag-hidden {
+    display: none !important;
+  }
 </style>
 
 </head>
@@ -4471,7 +4534,9 @@ body.dm-no-anim .dm-dna-card.is-active::after {
               </div>
               <button type="button" class="lh-ctrl-btn" id="lc-ov-open-btn">Open Full Tab</button>
             </div>
+            <div class="lh-pager" id="lc-ov-pager-top"></div>
             <div class="lc-items" id="lc-ov-items-container"></div>
+            <div class="lh-pager" id="lc-ov-pager-bot"></div>
           </div>
         </div>
       </div>
@@ -13633,7 +13698,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       <span class="lc-status-pill" id="lc-showing-pill">Showing 0 of 0 items (All, no limit)</span>
     </div>
     <p class="lh-muted" style="margin:0;">
-      Flat searchable view across all embedded lists, checklists, indexes, rules, tools, hubs, and logs inside ListHub. Zero forced subfolder nesting, zero hard limit, snapshot 2027-01-01 PT.
+      Flat searchable view across all embedded lists, checklists, indexes, rules, tools, hubs, and logs inside ListHub. Zero forced subfolder nesting, 100% searchable across all 2,162 items, paginated at 50 per page max, snapshot 2027-01-01 PT.
     </p>
     <div class="lh-ctrl-bar">
       <input type="search" id="lc-search" class="lh-ctrl-input" placeholder="Search title, source, status, details, or tag..." autocomplete="off" aria-label="Search List Catalog">
@@ -13661,7 +13726,9 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       </div>
       <span id="lc-copy-toast" style="font-size:0.78rem;color:#34d399;font-weight:700;min-height:1em;"></span>
     </div>
+    <div class="lh-pager" id="lc-pager-top"></div>
     <div class="lc-items" id="lc-items-container"></div>
+    <div class="lh-pager" id="lc-pager-bot"></div>
   </div>
 </section>
 
@@ -13838,7 +13905,34 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   var ovBadge = document.getElementById("lc-ov-count");
   if (ovBadge) ovBadge.textContent = String(catalog.length);
 
-  var state = { q: "", cat: "all", status: "all", sort: "default", view: "list" };
+  var state = { q: "", cat: "all", status: "all", sort: "default", view: "list", page: 1, perPage: 50 };
+  var pagerTops = [document.getElementById("lc-pager-top"), document.getElementById("lc-ov-pager-top")].filter(Boolean);
+  var pagerBots = [document.getElementById("lc-pager-bot"), document.getElementById("lc-ov-pager-bot")].filter(Boolean);
+
+  function clampPerPage(v) {
+    var n = Number(v) || 50;
+    if (n > 50) n = 50;
+    if (n !== 10 && n !== 25 && n !== 50) n = 50;
+    return n;
+  }
+
+  function renderPagerHtml(page, totalPages, startIdx, endIdx, total, perPage) {
+    var prevDis = page <= 1 ? ' disabled' : '';
+    var nextDis = page >= totalPages ? ' disabled' : '';
+    var rangeStr = total > 0 ? ((startIdx + 1) + "-" + endIdx + " of " + total) : "0 of 0";
+    return (
+      '<div class="lh-pager-btns">' +
+        '<button type="button" class="lh-pager-btn" data-lc-page="prev"' + prevDis + '>Prev</button>' +
+        '<button type="button" class="lh-pager-btn" data-lc-page="next"' + nextDis + '>Next</button>' +
+      '</div>' +
+      '<div class="lh-pager-info">Page ' + page + ' of ' + totalPages + ' (showing ' + rangeStr + ')</div>' +
+      '<select class="lh-pager-size" data-lc-perpage="1" aria-label="Items per page">' +
+        '<option value="10"' + (perPage === 10 ? ' selected' : '') + '>10 / page</option>' +
+        '<option value="25"' + (perPage === 25 ? ' selected' : '') + '>25 / page</option>' +
+        '<option value="50"' + (perPage === 50 ? ' selected' : '') + '>50 / page (max)</option>' +
+      '</select>'
+    );
+  }
 
   function syncControls() {
     searchEls.forEach(function(el) { if (el.value !== state.q) el.value = state.q; });
@@ -13853,8 +13947,11 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     });
   }
 
+  var lastTotalPages = 1;
+
   function renderCatalog() {
     if (!boxes.length) return;
+    state.perPage = clampPerPage(state.perPage);
     var q = state.q.trim().toLowerCase();
     var hits = catalog.filter(function(item) {
       if (state.cat !== "all" && item.source !== state.cat) return false;
@@ -13873,28 +13970,44 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     else if (state.sort === "largest") hits.sort(function(a, b) { return (b.count || 0) - (a.count || 0) || a.title.localeCompare(b.title); });
     else hits.sort(function(a, b) { return a._idx - b._idx; });
 
-    var pillText = "Showing " + hits.length + " of " + catalog.length + " items (All, no limit)";
+    var total = hits.length;
+    var totalPages = Math.max(1, Math.ceil(total / state.perPage));
+    lastTotalPages = totalPages;
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+
+    var startIdx = (state.page - 1) * state.perPage;
+    var endIdx = Math.min(total, startIdx + state.perPage);
+    var pageSlice = hits.slice(startIdx, endIdx);
+
+    var pillText = total > 0
+      ? ("Page " + state.page + " of " + totalPages + " (showing " + (startIdx + 1) + "-" + endIdx + " of " + total + ", max 50/page)")
+      : ("Showing 0 of " + catalog.length + " items (max 50/page)");
     pills.forEach(function(p) { p.textContent = pillText; });
 
+    var pagerHtml = renderPagerHtml(state.page, totalPages, startIdx, endIdx, total, state.perPage);
+    pagerTops.forEach(function(el) { el.innerHTML = pagerHtml; });
+    pagerBots.forEach(function(el) { el.innerHTML = pagerHtml; });
+
     var html = "";
-    if (!hits.length) {
+    if (!pageSlice.length) {
       html = '<div class="lc-empty">No items match your current filter. Try clearing search or selecting All sources.</div>';
     } else if (state.view === "titles") {
-      var tparts = new Array(hits.length);
-      for (var t = 0; t < hits.length; t++) {
-        var ti = hits[t];
+      var tparts = new Array(pageSlice.length);
+      for (var t = 0; t < pageSlice.length; t++) {
+        var ti = pageSlice[t];
         tparts[t] =
           '<button type="button" class="lc-title-row" data-lc-copy="' + esc(ti.title) + '">' +
-            '<span class="lc-title-num">' + (t + 1) + '</span>' +
+            '<span class="lc-title-num">' + (startIdx + t + 1) + '</span>' +
             '<span class="lc-title-text">' + esc(ti.title) + '</span>' +
             '<span class="lc-title-copied">Copied</span>' +
           '</button>';
       }
       html = tparts.join("");
     } else {
-      var parts = new Array(hits.length);
-      for (var i = 0; i < hits.length; i++) {
-        var it = hits[i];
+      var parts = new Array(pageSlice.length);
+      for (var i = 0; i < pageSlice.length; i++) {
+        var it = pageSlice[i];
         var copyText = "[" + it.id + "] " + it.title + " | Source: " + it.source + " | Status: " + it.status + (it.date ? (" | Date: " + it.date) : "") + (it.detail ? (" | " + it.detail) : "");
         parts[i] =
           '<div class="lc-item">' +
@@ -13923,21 +14036,40 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   }
 
   searchEls.forEach(function(el) {
-    el.addEventListener("input", function() { state.q = el.value || ""; syncControls(); renderCatalog(); });
+    el.addEventListener("input", function() { state.q = el.value || ""; state.page = 1; syncControls(); renderCatalog(); });
   });
   catSels.forEach(function(el) {
-    el.addEventListener("change", function() { state.cat = el.value; syncControls(); renderCatalog(); });
+    el.addEventListener("change", function() { state.cat = el.value; state.page = 1; syncControls(); renderCatalog(); });
   });
   stSels.forEach(function(el) {
-    el.addEventListener("change", function() { state.status = el.value; syncControls(); renderCatalog(); });
+    el.addEventListener("change", function() { state.status = el.value; state.page = 1; syncControls(); renderCatalog(); });
   });
   sortEls.forEach(function(el) {
-    el.addEventListener("change", function() { state.sort = el.value; syncControls(); renderCatalog(); });
+    el.addEventListener("change", function() { state.sort = el.value; state.page = 1; syncControls(); renderCatalog(); });
+  });
+
+  document.addEventListener("change", function(ev) {
+    var sel = ev.target && ev.target.closest ? ev.target.closest("[data-lc-perpage]") : null;
+    if (!sel) return;
+    state.perPage = clampPerPage(sel.value);
+    state.page = 1;
+    renderCatalog();
   });
 
   document.addEventListener("click", function(ev) {
     var t = ev.target && ev.target.closest ? ev.target : null;
     if (!t) return;
+
+    var pBtn = t.closest("[data-lc-page]");
+    if (pBtn && !pBtn.disabled) {
+      var dir = pBtn.getAttribute("data-lc-page");
+      if (dir === "prev" && state.page > 1) state.page--;
+      else if (dir === "next" && state.page < lastTotalPages) state.page++;
+      renderCatalog();
+      var anchor = pBtn.closest(".lc-wrap");
+      if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
 
     var vBtn = t.closest("[data-lc-view]");
     if (vBtn) {
@@ -13949,7 +14081,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 
     var rBtn = t.closest("[data-lc-reset]");
     if (rBtn) {
-      state.q = ""; state.cat = "all"; state.status = "all"; state.sort = "default";
+      state.q = ""; state.cat = "all"; state.status = "all"; state.sort = "default"; state.page = 1;
       syncControls();
       renderCatalog();
       return;
@@ -13986,6 +14118,95 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       }
     }
   });
+
+  // Non-destructive 50-per-page auto-paginator for all other big list containers (>50 children)
+  var AUTO_PAG_IDS = [
+    "lh-search-results",
+    "lh-sup-list",
+    "cl-list",
+    "sp-list",
+    "cl100-list",
+    "rc100-list",
+    "vl-list"
+  ];
+  var autoState = {};
+
+  function applyAutoPager(id, resetPage) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var kids = Array.prototype.slice.call(el.children);
+    var total = kids.length;
+    var topBar = document.getElementById("ap-top-" + id);
+    var botBar = document.getElementById("ap-bot-" + id);
+
+    if (total <= 50) {
+      kids.forEach(function(k) { k.classList.remove("lh-pag-hidden"); });
+      if (topBar) topBar.style.display = "none";
+      if (botBar) botBar.style.display = "none";
+      return;
+    }
+
+    if (!autoState[id]) autoState[id] = { page: 1, perPage: 50 };
+    if (resetPage) autoState[id].page = 1;
+    var st = autoState[id];
+    var totalPages = Math.max(1, Math.ceil(total / st.perPage));
+    if (st.page > totalPages) st.page = totalPages;
+    if (st.page < 1) st.page = 1;
+    var start = (st.page - 1) * st.perPage;
+    var end = Math.min(total, start + st.perPage);
+
+    for (var i = 0; i < total; i++) {
+      kids[i].classList.toggle("lh-pag-hidden", i < start || i >= end);
+    }
+
+    if (!topBar) {
+      topBar = document.createElement("div");
+      topBar.id = "ap-top-" + id;
+      topBar.className = "lh-pager";
+      el.parentNode.insertBefore(topBar, el);
+    }
+    if (!botBar) {
+      botBar = document.createElement("div");
+      botBar.id = "ap-bot-" + id;
+      botBar.className = "lh-pager";
+      el.parentNode.insertBefore(botBar, el.nextSibling);
+    }
+    topBar.style.display = "flex";
+    botBar.style.display = "flex";
+    var prevDis = st.page <= 1 ? " disabled" : "";
+    var nextDis = st.page >= totalPages ? " disabled" : "";
+    var html =
+      '<div class="lh-pager-btns">' +
+        '<button type="button" class="lh-pager-btn" data-ap-id="' + id + '" data-ap-dir="prev"' + prevDis + '>Prev</button>' +
+        '<button type="button" class="lh-pager-btn" data-ap-id="' + id + '" data-ap-dir="next"' + nextDis + '>Next</button>' +
+      '</div>' +
+      '<div class="lh-pager-info">Page ' + st.page + ' of ' + totalPages + ' (showing ' + (start + 1) + '-' + end + ' of ' + total + ', max 50/page)</div>';
+    topBar.innerHTML = html;
+    botBar.innerHTML = html;
+  }
+
+  document.addEventListener("click", function(ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-ap-id]") : null;
+    if (!b || b.disabled) return;
+    var id = b.getAttribute("data-ap-id");
+    var dir = b.getAttribute("data-ap-dir");
+    if (!autoState[id]) return;
+    if (dir === "prev" && autoState[id].page > 1) autoState[id].page--;
+    else if (dir === "next") autoState[id].page++;
+    applyAutoPager(id, false);
+  });
+
+  if (typeof MutationObserver === "function") {
+    AUTO_PAG_IDS.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      applyAutoPager(id, true);
+      var obs = new MutationObserver(function() { applyAutoPager(id, true); });
+      obs.observe(el, { childList: true });
+    });
+  } else {
+    AUTO_PAG_IDS.forEach(function(id) { applyAutoPager(id, true); });
+  }
 
   var ovOpenBtn = document.getElementById("lc-ov-open-btn");
   if (ovOpenBtn) {
