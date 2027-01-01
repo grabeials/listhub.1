@@ -4077,7 +4077,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     display: none !important;
   }
   body.lh-v2-ready .dm-main {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 60px) !important;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 46px) !important;
     padding-left: 10px !important;
     padding-right: 10px !important;
   }
@@ -4096,28 +4096,28 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   .lh-mbar-row {
     max-width: 1160px;
     margin: 0 auto;
-    height: 52px;
+    height: 40px;
     padding: 0 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
   }
   .lh-mbar-btn {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-width: 44px;
-    min-height: 44px;
-    height: 44px;
-    padding: 0 12px;
+    gap: 4px;
+    min-width: 34px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1px solid rgba(148, 163, 184, 0.24);
     background: rgba(15, 23, 42, 0.85);
     color: #e2e8f0;
-    font-size: 0.82rem;
+    font-size: 0.74rem;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
@@ -4126,18 +4126,19 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, color 0.16s ease;
   }
   .lh-mbar-btn.lh-icon-only {
-    width: 44px;
+    width: 34px;
+    min-width: 34px;
     padding: 0;
-    flex: 0 0 44px;
+    flex: 0 0 34px;
   }
   .lh-mbar-btn.lh-label-btn {
     flex: 1 1 0;
     min-width: 0;
-    max-width: 180px;
+    max-width: 150px;
   }
   .lh-mbar-btn svg {
-    width: 19px;
-    height: 19px;
+    width: 15px;
+    height: 15px;
     flex: 0 0 auto;
     stroke: currentColor;
     fill: none;
@@ -4611,6 +4612,95 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   }
   .lh-row-is-dupe {
     border-color: rgba(251, 191, 36, 0.45) !important;
+  }
+
+  /* Ultra-clean main list page: ONLY the 4 slim top-bar buttons + scrollable All Lists */
+  body.lh-v2-ready #lh-tab-overview > .lh-card:not(:first-of-type),
+  body.lh-v2-ready #lh-dd-kpis-btn,
+  body.lh-v2-ready #lh-dd-kpis-body,
+  body.lh-v2-ready #lh-dd-inv-btn,
+  body.lh-v2-ready #lh-dd-inv-body,
+  body.lh-v2-ready .qjl-card,
+  body.lh-v2-ready .lh-ov-links,
+  body.lh-v2-ready .lc-wrap .lh-ctrl-bar,
+  body.lh-v2-ready #lc-ov-open-btn,
+  body.lh-v2-ready #lc-ov-pager-top,
+  body.lh-v2-ready #lc-ov-pager-bot,
+  body.lh-v2-ready #lc-pager-top,
+  body.lh-v2-ready #lc-pager-bot,
+  body.lh-v2-ready #lh-tab-overview .lh-dd-kicker,
+  body.lh-v2-ready #lh-tab-overview .lh-dd-chev,
+  body.lh-v2-ready #lh-dd-catalog-btn {
+    display: none !important;
+  }
+  body.lh-v2-ready #lh-dd-catalog-body {
+    display: block !important;
+    padding: 0 !important;
+  }
+  body.lh-v2-ready #lh-tab-overview > .lh-card {
+    padding: 8px 6px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body.lh-v2-ready .lc-meta-row {
+    margin: 0 0 8px 2px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  body.lh-v2-ready .lc-status-pill {
+    font-size: 0.75rem !important;
+    color: #94a3b8 !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+  /* Calm list rows: NO noisy pill button on every row; tap row directly to expand/collapse */
+  body.lh-v2-ready .lh-more-btn {
+    display: none !important;
+  }
+  body.lh-v2-ready .lc-item.lh-row-enhanced {
+    cursor: pointer !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    background: rgba(15, 23, 42, 0.65) !important;
+  }
+  body.lh-v2-ready .lc-item.lh-row-enhanced .lh-pp-head::after {
+    content: "\203A";
+    flex: 0 0 auto;
+    color: rgba(148, 163, 184, 0.55);
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 0.16s ease;
+  }
+  body.lh-v2-ready .lc-item.lh-row-enhanced.is-expanded .lh-pp-head::after {
+    transform: rotate(90deg);
+    color: #22d3ee;
+  }
+  body.lh-v2-ready .lc-title-row.lh-row-enhanced {
+    cursor: pointer !important;
+  }
+  /* Inside Menu drawer: show clean KPI/stats summary dock */
+  #lh-stats-dock .lh-dd-toggle,
+  #lh-stats-dock .lh-dd-body {
+    display: block !important;
+  }
+  #lh-stats-dock .lh-dd-toggle {
+    display: flex !important;
+    margin-top: 8px;
+  }
+  #lh-stats-dock .lh-dd-body {
+    display: none !important;
+  }
+  #lh-stats-dock .lh-dd-body.is-open {
+    display: block !important;
+  }
+  #lh-stats-dock .lh-kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
   }
 </style>
 </head>
@@ -5109,13 +5199,14 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       <div class="lh-dd-card" id="lh-dd-catalog-card">
         <button type="button" class="lh-dd-toggle" id="lh-dd-catalog-btn" aria-expanded="true" aria-controls="lh-dd-catalog-body" onclick="window.toggleLhDd('lh-dd-catalog-btn','lh-dd-catalog-body')">
           <span class="lh-dd-toggle-left">
-            <span class="lh-dd-kicker">Catalog</span>
-            <span>List Catalog (Index-Only: 130 Lists)</span>
+            <span class="lh-dd-kicker">All Lists</span>
+            <span>All Lists &mdash; List Catalog (130)</span>
             <span class="lh-dd-count" id="lc-ov-count">0</span>
           </span>
           <span class="lh-dd-chev" aria-hidden="true">&#9662;</span>
         </button>
         <div class="lh-dd-body is-open" id="lh-dd-catalog-body">
+          <div style="font-size:0.875rem;font-weight:700;color:#f8fafc;padding:2px 2px 4px;">All Lists (130)</div>
           <div class="lc-wrap">
             <div class="lc-meta-row">
               <span class="lc-status-pill" id="lc-ov-showing-pill">Showing 0 of 0 items (All, no limit)</span>
@@ -5159,7 +5250,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 
       <!-- 1. Summary KPIs -->
       <div class="lh-dd-card" id="lh-dd-kpis-card">
-        <button type="button" class="lh-dd-toggle" id="lh-dd-kpis-btn" aria-expanded="true" aria-controls="lh-dd-kpis-body" onclick="window.toggleLhDd('lh-dd-kpis-btn','lh-dd-kpis-body')">
+        <button type="button" class="lh-dd-toggle" id="lh-dd-kpis-btn" aria-expanded="false" aria-controls="lh-dd-kpis-body" onclick="window.toggleLhDd('lh-dd-kpis-btn','lh-dd-kpis-body')">
           <span class="lh-dd-toggle-left">
             <span class="lh-dd-kicker">Summary</span>
             <span>Overview KPIs</span>
@@ -5167,7 +5258,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
           </span>
           <span class="lh-dd-chev" aria-hidden="true">&#9662;</span>
         </button>
-        <div class="lh-dd-body is-open" id="lh-dd-kpis-body">
+        <div class="lh-dd-body" id="lh-dd-kpis-body">
           <div class="lh-kpi-grid" id="lh-kpis"></div>
           <div class="nl-acc" id="lh-native-lists-acc" aria-hidden="true">
       <div class="nl-acc-inner">
@@ -15025,6 +15116,10 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     </button>
   </div>
   <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">Overview Stats &amp; Charts</span>
+    <div id="lh-stats-dock"></div>
+  </div>
+  <div class="lh-sheet-sec">
     <span class="lh-sheet-lbl">All Tabs (26)</span>
     <div id="lh-tabs-dock" class="lh-sheet-tabs"></div>
   </div>
@@ -15214,6 +15309,13 @@ body.dm-no-anim .dm-dna-card.is-active::after {
         });
       }
     }
+    var stDock = document.getElementById('lh-stats-dock');
+    if (stDock) {
+      ['lh-dd-kpis-btn', 'lh-dd-kpis-body', 'lh-dd-inv-btn', 'lh-dd-inv-body'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) stDock.appendChild(el);
+      });
+    }
     if (sDock) {
       var details = document.getElementById('dm-hero-details');
       if (details) {
@@ -15335,6 +15437,16 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       head.appendChild(wrap);
       head.appendChild(btn);
       titleEl.appendChild(head);
+      (function(c, b, w) {
+        c.addEventListener('click', function(ev) {
+          if (ev.target && (ev.target.closest('button') || ev.target.closest('a'))) return;
+          var exp = c.classList.toggle('is-expanded');
+          b.textContent = exp ? 'Less' : 'More';
+          b.setAttribute('aria-expanded', exp ? 'true' : 'false');
+          if (exp) w.classList.remove('is-overflow');
+          else scheduleMeasure();
+        });
+      })(card, btn, wrap);
     }
 
     var trows = box.querySelectorAll('.lc-title-row:not(.lh-row-enhanced)');
@@ -15513,6 +15625,18 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     });
 
     window.addEventListener('resize', scheduleMeasure);
+    var catBtn = document.getElementById('lh-dd-catalog-btn');
+    var catBody = document.getElementById('lh-dd-catalog-body');
+    if (catBtn && catBody) {
+      catBody.classList.add('is-open');
+      catBtn.setAttribute('aria-expanded', 'true');
+    }
+    var kpiBtn = document.getElementById('lh-dd-kpis-btn');
+    var kpiBody = document.getElementById('lh-dd-kpis-body');
+    if (kpiBtn && kpiBody) {
+      kpiBody.classList.remove('is-open');
+      kpiBtn.setAttribute('aria-expanded', 'false');
+    }
     enhanceAllRows();
     updateFilterBadge();
     setTimeout(enhanceAllRows, 250);
