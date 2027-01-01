@@ -3772,13 +3772,32 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     min-width: 0;
   }
   .lc-item-title {
-    font-size: 0.92rem;
-    font-weight: 700;
+    width: 100%;
+    font-size: 0.9rem;
+    font-weight: 600;
     color: #f8fafc;
     line-height: 1.35;
     min-width: 0;
     overflow-wrap: anywhere;
     word-break: break-word;
+  }
+  .lc-item-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+  .lc-badge-type {
+    border-color: rgba(56, 189, 248, 0.42);
+    background: rgba(14, 116, 144, 0.24);
+    color: #7dd3fc;
+  }
+  .lc-badge-cnt {
+    border-color: rgba(52, 211, 153, 0.36);
+    background: rgba(6, 95, 70, 0.24);
+    color: #6ee7b7;
   }
   .lc-copy-btn {
     flex: 0 0 auto;
@@ -4497,7 +4516,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
         <button type="button" class="lh-dd-toggle" id="lh-dd-catalog-btn" aria-expanded="true" aria-controls="lh-dd-catalog-body" onclick="window.toggleLhDd('lh-dd-catalog-btn','lh-dd-catalog-body')">
           <span class="lh-dd-toggle-left">
             <span class="lh-dd-kicker">Catalog</span>
-            <span>List Catalog (All-in-One Flat Index)</span>
+            <span>List Catalog (Index-Only: 130 Lists)</span>
             <span class="lh-dd-count" id="lc-ov-count">0</span>
           </span>
           <span class="lh-dd-chev" aria-hidden="true">&#9662;</span>
@@ -6719,7 +6738,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 
 
   <footer class="lh-footer">
-    ListHub | Lists Only | Offline-Ready Single-File HTML | Refreshed: 2027-01-01 PT | Original 28 embedded sources (2,162 items) + Master Additions (102 canonical active source entries, ~14,676 tracked items) | Oversized HTMLs (&gt;500 KB), Docs, Sheets, MD, Tasks, Keep, Gmail &amp; Memory indexed as metadata | Excludes duplicate/backup copies, trashed files, 2023 Gmail draft, legal drafts, billing balances, phone numbers, emails, tokens, raw Drive IDs &amp; Drive URLs | Max 50 items per page
+    ListHub | Index-Only Edition (130 Lists) | Offline-Ready Single-File HTML | Refreshed: 2027-01-01 PT | 28 original embedded lists (2,162 tracked items) + 102 canonical Master Additions (~14,676 tracked items) = 130 unified index rows (~16,838 tracked items total) | 1 summary row per list, zero unpacked item text inside catalog rows | Excludes duplicate/backup copies, trashed files, 2023 Gmail draft, legal drafts, billing balances, phone numbers, emails, tokens, raw Drive IDs &amp; Drive URLs | Max 50 lists per page | Mixed rollback ref: <code>35ddc7b</code>
   </footer>
 </main>
 
@@ -13697,11 +13716,11 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 <section id="lh-tab-catalog" class="lh-panel lh-tab-panel" role="tabpanel" aria-label="List Catalog">
   <div class="lh-card lc-wrap">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-      <h2 class="lh-card-title" style="margin:0;">23. List Catalog <span class="lh-badge lh-badge-cyan">All-in-One Flat Index</span></h2>
-      <span class="lc-status-pill" id="lc-showing-pill">Showing 0 of 0 items (All, no limit)</span>
+      <h2 class="lh-card-title" style="margin:0;">23. List Catalog <span class="lh-badge lh-badge-cyan">Index-Only (130 Lists)</span></h2>
+      <span class="lc-status-pill" id="lc-showing-pill">Showing 0 of 130 lists (max 50/page)</span>
     </div>
     <p class="lh-muted" style="margin:0;">
-      Flat searchable view across all embedded lists, checklists, indexes, rules, tools, hubs, and logs inside ListHub. Zero forced subfolder nesting, 100% searchable across all 2,162 items, paginated at 50 per page max, snapshot 2027-01-01 PT.
+      Unified index-only directory of all 130 lists in ListHub (28 original embedded lists + 102 canonical Master Additions, 1 summary row per list, zero unpacked item dumps). Paginated at 50 per page max, snapshot 2027-01-01 PT.
     </p>
     <div class="lh-ctrl-bar">
       <input type="search" id="lc-search" class="lh-ctrl-input" placeholder="Search title, source, status, details, or tag..." autocomplete="off" aria-label="Search List Catalog">
@@ -13880,16 +13899,40 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   var catalog = [];
   var queue = Array.isArray(window.__LH_CAT_QUEUE) ? window.__LH_CAT_QUEUE : [];
   var orderIdx = 0;
+  var origIdx = 0;
   queue.forEach(function(entry) {
-    var src = entry.source;
+    var src = String(entry.source || "Untitled");
     var list = entry.items || [];
-    for (var i = 0; i < list.length; i++) {
-      var rec = normalizeItem(src, list[i], i);
-      rec._idx = orderIdx++;
-      catalog.push(rec);
+    if (src.indexOf("Master Additions:") === 0) {
+      for (var i = 0; i < list.length; i++) {
+        var rec = normalizeItem(src, list[i], i);
+        rec._idx = orderIdx++;
+        catalog.push(rec);
+      }
+    } else {
+      origIdx++;
+      var oCode = "ORIG-" + (origIdx < 10 ? "0" : "") + origIdx;
+      var origCount = list.length;
+      catalog.push({
+        id: oCode,
+        title: src,
+        source: "Original 28",
+        sourceType: "Original 28",
+        status: "Active",
+        date: "2027-01-01",
+        count: origCount,
+        detail: "Original embedded ListHub list (" + origCount + " tracked items). Index-only summary row; raw item text excluded.",
+        tags: ["original-28", "index-only"],
+        url: "#redacted-drive-link",
+        _idx: orderIdx++
+      });
     }
   });
+  var totalTrackedItems = catalog.reduce(function(sum, it) {
+    return sum + (it.count > 0 ? it.count : 1);
+  }, 0);
   window.__LH_CATALOG__ = catalog;
+  window.__LH_TOTAL_TRACKED__ = totalTrackedItems;
 
   // Populate filter dropdowns
   var typeSet = {};
@@ -14024,9 +14067,12 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     var endIdx = Math.min(total, startIdx + state.perPage);
     var pageSlice = hits.slice(startIdx, endIdx);
 
+    var filteredTracked = hits.reduce(function(sum, it) {
+      return sum + (it.count > 0 ? it.count : 1);
+    }, 0);
     var pillText = total > 0
-      ? ("Page " + state.page + " of " + totalPages + " (showing " + (startIdx + 1) + "-" + endIdx + " of " + total + ", max 50/page)")
-      : ("Showing 0 of " + catalog.length + " items (max 50/page)");
+      ? ("Page " + state.page + " of " + totalPages + " (showing " + (startIdx + 1) + "-" + endIdx + " of " + total + " lists, " + filteredTracked.toLocaleString() + " tracked items, max 50/page)")
+      : ("Showing 0 of " + catalog.length + " lists (max 50/page)");
     pills.forEach(function(p) { p.textContent = pillText; });
 
     var pagerHtml = renderPagerHtml(state.page, totalPages, startIdx, endIdx, total, state.perPage);
@@ -14055,17 +14101,16 @@ body.dm-no-anim .dm-dna-card.is-active::after {
         var copyText = "[" + it.id + "] " + it.title + " | Source: " + it.source + " | Status: " + it.status + (it.date ? (" | Date: " + it.date) : "") + (it.detail ? (" | " + it.detail) : "");
         parts[i] =
           '<div class="lc-item">' +
-            '<div class="lc-item-top">' +
-              '<div class="lc-item-title">' + esc(it.title) + '</div>' +
+            '<div class="lc-item-title">' + esc(it.title) + '</div>' +
+            '<div class="lc-item-meta-bar">' +
+              '<div class="lc-item-badges">' +
+                '<span class="lc-badge lc-badge-type">' + esc(it.sourceType || "Original 28") + '</span>' +
+                '<span class="lc-badge">' + esc(it.id) + '</span>' +
+                (it.count > 0 ? '<span class="lc-badge lc-badge-cnt">' + it.count.toLocaleString() + ' items</span>' : '<span class="lc-badge">1 entry</span>') +
+                '<span class="lc-badge lc-badge-st">' + esc(it.status) + '</span>' +
+                (it.date ? '<span class="lc-badge">' + esc(it.date) + '</span>' : '') +
+              '</div>' +
               '<button type="button" class="lc-copy-btn" data-lc-copy="' + esc(copyText) + '">Copy</button>' +
-            '</div>' +
-            '<div class="lc-item-badges">' +
-              '<span class="lc-badge">' + esc(it.id) + '</span>' +
-              '<span class="lc-badge lc-badge-type">' + esc(it.sourceType || "Original 28") + '</span>' +
-              '<span class="lc-badge lc-badge-src">' + esc(it.source) + '</span>' +
-              '<span class="lc-badge lc-badge-st">' + esc(it.status) + '</span>' +
-              (it.date ? '<span class="lc-badge">' + esc(it.date) + '</span>' : '') +
-              (it.count > 0 ? '<span class="lc-badge">Count: ' + it.count + '</span>' : '') +
             '</div>' +
             (it.detail ? '<div class="lc-item-detail">' + esc(it.detail) + '</div>' : '') +
           '</div>';
