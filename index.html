@@ -4702,6 +4702,45 @@ body.dm-no-anim .dm-dna-card.is-active::after {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 8px !important;
   }
+
+  /* Hide legacy toolbar above Overview (Export JSON + Reset Local moved into Settings drawer) */
+  body.lh-v2-ready [aria-label="Search and filter lists"] {
+    display: none !important;
+  }
+  /* Lag fix: lightweight GPU-friendly scrolling for 130 rows on iPhone */
+  .lh-pp-inner {
+    will-change: auto !important;
+  }
+  body:not(.lh-no-marquee) .lh-pp-wrap.is-overflow .lh-pp-inner {
+    will-change: transform;
+  }
+  body.lh-v2-ready .lc-item.lh-row-enhanced,
+  body.lh-v2-ready .lc-title-row.lh-row-enhanced {
+    content-visibility: auto;
+    contain-intrinsic-size: 46px;
+  }
+  /* Clean compact Data/Local buttons inside Settings drawer */
+  #lh-local-actions-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  #lh-local-actions-dock .lh-btn {
+    flex: 1 1 120px;
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  /* Hide heavy legacy pill wrapper around catalog count on main page */
+  body.lh-v2-ready #lh-dd-catalog-body .lc-meta-row {
+    display: none !important;
+  }
+  /* Keep Open Full Tab tucked inside Menu drawer */
+  #lh-menu-open-full-tab {
+    display: flex;
+  }
 </style>
 </head>
 <body>
@@ -15134,8 +15173,12 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   <div class="lh-sheet-sec">
     <div class="lh-toggle-row">
       <span class="lh-toggle-text">Auto-scroll long titles</span>
-      <button type="button" id="lh-toggle-marquee" class="lh-switch" role="switch" aria-checked="true" aria-label="Auto-scroll long titles"></button>
+      <button type="button" id="lh-toggle-marquee" class="lh-switch" role="switch" aria-checked="false" aria-label="Auto-scroll long titles"></button>
     </div>
+  </div>
+  <div class="lh-sheet-sec">
+    <span class="lh-sheet-lbl">Data &amp; Local Storage</span>
+    <div id="lh-local-actions-dock"></div>
   </div>
   <div class="lh-sheet-sec">
     <span class="lh-sheet-lbl">Display, Animation &amp; Themes</span>
@@ -15145,7 +15188,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
 
 <script id="lh-mobile-v2-ui">
 (function() {
-  var MARQUEE_KEY = 'lh_auto_scroll_titles';
+  var MARQUEE_KEY = 'lh_auto_scroll_titles_v2';
   var sheets = {
     filters: document.getElementById('lh-sheet-filters'),
     menu: document.getElementById('lh-sheet-menu'),
@@ -15257,7 +15300,7 @@ body.dm-no-anim .dm-dna-card.is-active::after {
   }
 
   function initMarqueeToggle() {
-    var saved = '1';
+    var saved = '0';
     try {
       var v = localStorage.getItem(MARQUEE_KEY);
       if (v === '0' || v === '1') saved = v;
@@ -15314,6 +15357,13 @@ body.dm-no-anim .dm-dna-card.is-active::after {
       ['lh-dd-kpis-btn', 'lh-dd-kpis-body', 'lh-dd-inv-btn', 'lh-dd-inv-body'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) stDock.appendChild(el);
+      });
+    }
+    var locDock = document.getElementById('lh-local-actions-dock');
+    if (locDock) {
+      ['lh-export-btn', 'lh-reset-btn'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) locDock.appendChild(el);
       });
     }
     if (sDock) {
